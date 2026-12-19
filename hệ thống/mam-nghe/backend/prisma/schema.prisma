@@ -1,0 +1,480 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "mysql"
+  url = env("DATABASE_URL")
+}
+enum RoleName {
+  GUEST
+  STUDENT
+  ADVISOR
+  EMPLOYER
+  ADMIN
+}
+enum Proficiency {
+  KNOWN
+  BASIC
+  LEARNING
+}
+enum ApplicationStatus {
+  SAVED
+  PREPARING
+  SUBMITTED
+  WAITING
+  INTERVIEW
+  OFFER
+  REJECTED
+  WITHDRAWN
+}
+model Role {
+  id Int @id @default(autoincrement())
+  name RoleName @unique
+  users User[]
+}
+model User {
+  id Int @id @default(autoincrement())
+  phone String @unique
+  passwordHash String
+  fullName String
+  roleId Int
+  role Role @relation(fields:[roleId], references:[id])
+  profile StudentProfile?
+  preferences UserPreference?
+  savedCareers SavedCareer[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model StudentProfile {
+  id Int @id @default(autoincrement())
+  userId Int @unique
+  user User @relation(fields:[userId], references:[id], onDelete:Cascade)
+  major String?
+  schoolYear Int?
+  province String?
+  familyContext String?
+  priorityArea String?
+  desiredOpportunity String?
+  targetCareerId Int?
+  /// Phường/xã nơi sinh viên ở – dùng tính khoảng cách và chi phí đi về.
+  homeWardId Int?
+  /// Màn 37 – thông tin gia đình (đều không bắt buộc).
+  familyOccupations Json?
+  familySupport String?
+  familyPreferred Json?
+  familyNearHome String?
+  familyInfluence Int?
+}
+model UserPreference {
+  id Int @id @default(autoincrement())
+  userId Int @unique
+  user User @relation(fields:[userId], references:[id], onDelete:Cascade)
+  nearHome Boolean @default(false)
+  lowCost Boolean @default(false)
+  notificationEnabled Boolean @default(true)
+  /// Màn 24 – nội dung và kênh nhận thông báo.
+  notifyRoadmap Boolean @default(true)
+  notifyNewJobs Boolean @default(true)
+  notifyApplication Boolean @default(true)
+  notifyNewCareers Boolean @default(true)
+  pushEnabled Boolean @default(true)
+  emailEnabled Boolean @default(false)
+  notifyEmail String?
+  lastDigestAt DateTime?
+  /// Màn 32 – bộ lọc khu vực đã lưu.
+  wardIds Json?
+  radiusKm Int?
+  /// Màn 38 – mức ưu tiên (0–3 sao) cho từng tiêu chí so sánh nghề.
+  decisionWeights Json?
+}
+/// Phường/xã (đơn vị hành chính cấp xã) kèm chi phí sinh hoạt ước tính, đơn vị nghìn đồng/tháng.
+model Ward {
+  id Int @id @default(autoincrement())
+  name String
+  province String
+  lat Float
+  lng Float
+  rentMin Int
+  rentMax Int
+  foodMin Int
+  foodMax Int
+  transportMin Int
+  transportMax Int
+  utilityMin Int
+  utilityMax Int
+  costSource String?
+  jobs JobPosting[]
+  @@unique([province,name])
+}
+model CareerCategory {
+  id Int @id @default(autoincrement())
+  name String @unique
+  careers Career[]
+}
+model Career {
+  id Int @id @default(autoincrement())
+  name String @unique
+  categoryId Int
+  category CareerCategory @relation(fields:[categoryId], references:[id])
+  description String @db.Text
+  workday String @db.Text
+  agricultureRelation String?
+  workEnvironment String?
+  code String?
+  shortName String?
+  subtitle String?
+  highlight String?
+  tone String?
+  nearHome Boolean @default(false)
+  majors Json?
+  tasks Json?
+  traits Json?
+  compare Json?
+  roadmapTemplate Json?
+  /// Thu nhập khởi điểm tham khảo (triệu đồng/tháng), độ ổn định, lộ trình thăng tiến.
+  salaryMin Int?
+  salaryMax Int?
+  salarySource String?
+  stability String?
+  careerPath Json?
+  /// Nhãn khớp với lựa chọn "Gia đình mong muốn bạn làm nghề gì?" (màn 37).
+  familyTags Json?
+  createdAt DateTime @default(now())
+  skills CareerSkill[]
+  resources CareerResource[]
+  sources CareerSource[]
+  savedBy SavedCareer[]
+  jobPostings JobPosting[]
+  projects PracticeProject[]
+}
+model Skill {
+  id Int @id @default(autoincrement())
+  name String @unique
+  careers CareerSkill[]
+  jobs JobSkill[]
+}
+model CareerSkill {
+  careerId Int
+  skillId Int
+  requiredLevel Proficiency @default(BASIC)
+  weight Int @default(1)
+  focusTitle String?
+  focusHint String?
+  career Career @relation(fields:[careerId], references:[id], onDelete:Cascade)
+  skill Skill @relation(fields:[skillId], references:[id], onDelete:Cascade)
+  @@id([careerId,skillId])
+}
+model CareerResource {
+  id Int @id @default(autoincrement())
+  careerId Int
+  career Career @relation(fields:[careerId], references:[id], onDelete:Cascade)
+  title String
+  subtitle String?
+  url String?
+  type String
+}
+model CareerSource {
+  id Int @id @default(autoincrement())
+  careerId Int
+  career Career @relation(fields:[careerId], references:[id], onDelete:Cascade)
+  label String
+  url String
+}
+model SavedCareer {
+  userId Int
+  careerId Int
+  user User @relation(fields:[userId], references:[id], onDelete:Cascade)
+  career Career @relation(fields:[careerId], references:[id], onDelete:Cascade)
+  createdAt DateTime @default(now())
+  @@id([userId,careerId])
+}
+model Assessment {
+  id Int @id @default(autoincrement())
+  title String
+  active Boolean @default(true)
+  questionCount Int @default(15)
+}
+model AssessmentQuestion {
+  id Int @id @default(autoincrement())
+  assessmentId Int
+  content String
+  position Int
+}
+model AssessmentOption {
+  id Int @id @default(autoincrement())
+  questionId Int
+  content String
+  description String?
+  trait String
+  weight Int @default(1)
+}
+model AssessmentAttempt {
+  id Int @id @default(autoincrement())
+  userId Int
+  assessmentId Int
+  status String @default("DRAFT")
+  updatedAt DateTime @updatedAt
+}
+model AssessmentAnswer {
+  id Int @id @default(autoincrement())
+  attemptId Int
+  questionId Int
+  optionId Int
+  @@unique([attemptId,questionId])
+}
+model RecommendationResult {
+  id Int @id @default(autoincrement())
+  attemptId Int
+  careerId Int
+  score Int
+  reasons Json
+  improvements Json
+  @@unique([attemptId,careerId])
+}
+model StudentSkill {
+  id Int @id @default(autoincrement())
+  userId Int
+  skillId Int
+  level Proficiency
+  @@unique([userId,skillId])
+}
+model SkillAssessment {
+  id Int @id @default(autoincrement())
+  userId Int
+  careerId Int
+  score Int
+  createdAt DateTime @default(now())
+}
+model CareerRoadmap {
+  id Int @id @default(autoincrement())
+  userId Int
+  careerId Int
+  createdAt DateTime @default(now())
+}
+model RoadmapStep {
+  id Int @id @default(autoincrement())
+  roadmapId Int
+  title String
+  detail String?
+  week Int
+  completed Boolean @default(false)
+  /// Bước được thêm từ một dự án thực hành (màn 27).
+  projectId Int?
+}
+/// Màn 27 – dự án thực hành giúp bù kỹ năng còn thiếu.
+model PracticeProject {
+  id Int @id @default(autoincrement())
+  careerId Int
+  career Career @relation(fields:[careerId], references:[id], onDelete:Cascade)
+  title String
+  level String
+  weeks Int
+  skills Json
+  output String
+  @@unique([careerId,title])
+}
+/// Minh chứng dự án sinh viên đã hoàn thành (đính kèm vào CV).
+model StudentProject {
+  id Int @id @default(autoincrement())
+  userId Int
+  projectId Int
+  status String @default("PLANNED")
+  evidenceUrl String?
+  updatedAt DateTime @updatedAt
+  @@unique([userId,projectId])
+}
+/// Màn 28 – người đi trước (cựu sinh viên, giảng viên) trả lời câu hỏi.
+model Mentor {
+  id Int @id @default(autoincrement())
+  name String @unique
+  role String
+  bio String
+  careerId Int?
+  responseDays Int @default(2)
+  isSample Boolean @default(true)
+}
+model MentorQuestion {
+  id Int @id @default(autoincrement())
+  userId Int?
+  mentorId Int?
+  careerId Int?
+  question String @db.Text
+  answer String? @db.Text
+  anonymous Boolean @default(true)
+  helpful Int @default(0)
+  status String @default("PENDING")
+  createdAt DateTime @default(now())
+  answeredAt DateTime?
+  @@index([careerId,status])
+}
+/// Màn 29 – ngân hàng câu hỏi phỏng vấn và tiến độ luyện tập.
+model InterviewQuestion {
+  id Int @id @default(autoincrement())
+  careerId Int?
+  category String
+  content String
+  tip String @db.Text
+  position Int @default(0)
+  @@unique([careerId,content])
+}
+model InterviewPractice {
+  id Int @id @default(autoincrement())
+  userId Int
+  questionId Int
+  note String? @db.Text
+  practicedAt DateTime @default(now())
+  @@unique([userId,questionId])
+}
+/// Màn 24/36 – hàng đợi email (ghi tệp .eml khi chưa cấu hình máy chủ gửi thư).
+model EmailMessage {
+  id Int @id @default(autoincrement())
+  userId Int
+  to String
+  subject String
+  payload Json
+  status String @default("QUEUED")
+  createdAt DateTime @default(now())
+  sentAt DateTime?
+  @@index([userId,createdAt])
+}
+/// Màn 23 – mã OTP đặt lại mật khẩu (lưu dạng băm).
+model PasswordReset {
+  id Int @id @default(autoincrement())
+  phone String
+  codeHash String
+  expiresAt DateTime
+  usedAt DateTime?
+  attempts Int @default(0)
+  createdAt DateTime @default(now())
+  @@index([phone])
+}
+model Employer {
+  id Int @id @default(autoincrement())
+  name String
+  verified Boolean @default(false)
+  jobs JobPosting[]
+}
+model JobPosting {
+  id Int @id @default(autoincrement())
+  employerId Int
+  employer Employer @relation(fields:[employerId], references:[id])
+  careerId Int?
+  career Career? @relation(fields:[careerId], references:[id])
+  title String
+  province String
+  type String
+  description String @db.Text
+  sourceUrl String?
+  verified Boolean @default(false)
+  isSample Boolean @default(false)
+  requirements Json?
+  costInfo String?
+  tags Json?
+  beginnerFriendly Boolean @default(false)
+  lowCost Boolean @default(false)
+  remote Boolean @default(false)
+  publishedAt DateTime @default(now())
+  /// Màn 14/15/31/32 – vị trí, phụ cấp, hạn nộp, thông tin đơn vị.
+  wardId Int?
+  ward Ward? @relation(fields:[wardId], references:[id])
+  stipend Int?
+  deadline DateTime?
+  companyInfo Json?
+  skills JobSkill[]
+  @@index([province,type])
+}
+/// Kỹ năng tin tuyển dụng yêu cầu – dùng đối chiếu với kỹ năng sinh viên (màn 15).
+model JobSkill {
+  jobId Int
+  skillId Int
+  requiredLevel Proficiency @default(BASIC)
+  job JobPosting @relation(fields:[jobId], references:[id], onDelete:Cascade)
+  skill Skill @relation(fields:[skillId], references:[id], onDelete:Cascade)
+  @@id([jobId,skillId])
+}
+model SavedJob {
+  id Int @id @default(autoincrement())
+  userId Int
+  jobId Int
+  @@unique([userId,jobId])
+}
+model Resume {
+  id Int @id @default(autoincrement())
+  userId Int
+  contact Json
+  summary String?
+  education String?
+  skills Json
+  projects Json
+  reviewed Boolean @default(false)
+  draft Boolean @default(true)
+  /// Màn 34 – phiên bản CV đã lưu (draft=false): tên, mặc định, số lần dùng nộp.
+  title String?
+  isDefault Boolean @default(false)
+  usedCount Int @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model ResumeProject {
+  id Int @id @default(autoincrement())
+  resumeId Int
+  title String
+  description String? @db.Text
+  url String?
+}
+model Application {
+  id Int @id @default(autoincrement())
+  userId Int
+  jobId Int
+  resumeId Int?
+  status ApplicationStatus @default(SAVED)
+  updatedAt DateTime @updatedAt
+  @@unique([userId,jobId])
+}
+model ApplicationStatusHistory {
+  id Int @id @default(autoincrement())
+  applicationId Int
+  status ApplicationStatus
+  note String?
+  createdAt DateTime @default(now())
+}
+model Advisor {
+  id Int @id @default(autoincrement())
+  userId Int @unique
+  specialty String?
+}
+model ConsultationRequest {
+  id Int @id @default(autoincrement())
+  studentId Int
+  advisorId Int?
+  topic String
+  message String @db.Text
+  status String @default("PENDING")
+  createdAt DateTime @default(now())
+}
+model ConsultationMessage {
+  id Int @id @default(autoincrement())
+  requestId Int
+  senderId Int
+  content String @db.Text
+  createdAt DateTime @default(now())
+}
+model Notification {
+  id Int @id @default(autoincrement())
+  userId Int
+  title String
+  content String @db.Text
+  readAt DateTime?
+  createdAt DateTime @default(now())
+  @@index([userId,readAt])
+}
+model AuditLog {
+  id Int @id @default(autoincrement())
+  actorId Int?
+  action String
+  entity String
+  entityId String?
+  detail Json?
+  createdAt DateTime @default(now())
+  @@index([entity,entityId])
+}

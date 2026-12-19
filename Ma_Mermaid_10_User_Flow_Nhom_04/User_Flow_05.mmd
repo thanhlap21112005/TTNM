@@ -1,0 +1,29 @@
+flowchart LR
+    %% USER FLOW 05: XEM CHI TIẾT NGHỀ, VIDEO VÀ TƯ VẤN
+    start(("Chọn<br/>thẻ nghề"))
+    detail["Chi tiết nghề:<br/>Tổng quan / Lộ trình / Việc làm"]
+    video(("Xem video<br/>nghề"))
+    need{"Cần hỏi<br/>thêm?"}
+    ask(("Chọn<br/>Hỏi cố vấn"))
+    advice["Màn hình<br/>tư vấn"]
+    noask(("Xem việc làm<br/>hoặc lộ trình"))
+    related["Thông tin<br/>liên quan"]
+    done(("Lưu nghề<br/>quan tâm"))
+
+    start --> detail
+    detail --> video
+    video --> need
+    need -->|Có| ask
+    ask --> advice
+    advice --> done
+    need -->|Không| noask
+    noask --> related
+    related --> done
+
+    classDef action fill:#F4FBF7,stroke:#2B9473,color:#166049,stroke-width:1.5px;
+    classDef screen fill:#FFF9EB,stroke:#D7A352,color:#754E16,stroke-width:1.5px;
+    classDef decision fill:#F1F7FD,stroke:#6A90AE,color:#264E67,stroke-width:1.5px;
+    linkStyle default stroke:#BC785B,stroke-width:1.5px;
+    class start,video,ask,noask,done action;
+    class detail,advice,related screen;
+    class need decision;

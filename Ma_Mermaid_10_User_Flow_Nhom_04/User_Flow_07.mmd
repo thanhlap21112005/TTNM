@@ -1,0 +1,29 @@
+flowchart LR
+    %% USER FLOW 07: LỘ TRÌNH VÀ CHECKLIST KỸ NĂNG
+    start(("Mở nghề<br/>mục tiêu"))
+    roadmap["Lộ trình<br/>theo tuần"]
+    select(("Chọn nhiệm<br/>vụ tuần"))
+    tasks["Checklist +<br/>dự án đề xuất"]
+    complete{"Đã hoàn<br/>thành?"}
+    practice(("Tiếp tục<br/>thực hành"))
+    mark(("Đánh dấu<br/>hoàn tất"))
+    progress["Tiến độ<br/>được cập nhật"]
+    done(("Đánh giá<br/>lại kỹ năng"))
+
+    start --> roadmap
+    roadmap --> select
+    select --> tasks
+    tasks --> complete
+    complete -->|Không| practice
+    practice -.->|Quay lại| tasks
+    complete -->|Có| mark
+    mark --> progress
+    progress --> done
+
+    classDef action fill:#F4FBF7,stroke:#2B9473,color:#166049,stroke-width:1.5px;
+    classDef screen fill:#FFF9EB,stroke:#D7A352,color:#754E16,stroke-width:1.5px;
+    classDef decision fill:#F1F7FD,stroke:#6A90AE,color:#264E67,stroke-width:1.5px;
+    linkStyle default stroke:#BC785B,stroke-width:1.5px;
+    class start,select,practice,mark,done action;
+    class roadmap,tasks,progress screen;
+    class complete decision;

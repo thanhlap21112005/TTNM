@@ -1,0 +1,29 @@
+flowchart LR
+    %% USER FLOW 04: TÌM KIẾM, LỌC VÀ SO SÁNH NGHỀ
+    start(("Mở thư<br/>viện nghề"))
+    library["Danh sách<br/>ngành nghề"]
+    filter(("Chọn<br/>bộ lọc"))
+    list["Danh sách nghề<br/>được lọc"]
+    found{"Có nghề<br/>phù hợp?"}
+    refine(("Đổi bộ lọc<br/>hoặc tìm tên"))
+    choose(("Chọn<br/>2–3 nghề"))
+    compare["Bảng so sánh:<br/>lương, kỹ năng, nơi làm"]
+    done(("Chọn nghề<br/>muốn xem"))
+
+    start --> library
+    library --> filter
+    filter --> list
+    list --> found
+    found -->|Không| refine
+    refine -.->|Lọc lại| library
+    found -->|Có| choose
+    choose --> compare
+    compare --> done
+
+    classDef action fill:#F4FBF7,stroke:#2B9473,color:#166049,stroke-width:1.5px;
+    classDef screen fill:#FFF9EB,stroke:#D7A352,color:#754E16,stroke-width:1.5px;
+    classDef decision fill:#F1F7FD,stroke:#6A90AE,color:#264E67,stroke-width:1.5px;
+    linkStyle default stroke:#BC785B,stroke-width:1.5px;
+    class start,filter,refine,choose,done action;
+    class library,list,compare screen;
+    class found decision;

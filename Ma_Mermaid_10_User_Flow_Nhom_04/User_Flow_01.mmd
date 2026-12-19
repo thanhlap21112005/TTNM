@@ -1,0 +1,35 @@
+flowchart LR
+    %% USER FLOW 01: ĐĂNG KÝ, ĐĂNG NHẬP VÀ TẠO HỒ SƠ
+    start(("Mở<br/>ứng dụng"))
+    hello["Màn hình<br/>chào"]
+    has{"Đã có<br/>tài khoản?"}
+    login(("Chọn<br/>đăng nhập"))
+    loginform["Màn hình<br/>đăng nhập"]
+    valid{"Thông tin<br/>đúng?"}
+    reg(("Đăng ký<br/>SĐT / Google"))
+    profile["Hồ sơ nhanh:<br/>ngành, năm, tỉnh"]
+    complete{"Hồ sơ<br/>đầy đủ?"}
+    home["Trang chủ"]
+    done(("Bắt đầu<br/>khám phá"))
+
+    start --> hello
+    hello --> has
+    has -->|Có| login
+    login --> loginform
+    loginform --> valid
+    valid -->|Có| home
+    has -->|Không| reg
+    reg --> profile
+    profile --> complete
+    complete -->|Có| home
+    home --> done
+    valid -.->|Không| loginform
+    complete -.->|Không| profile
+
+    classDef action fill:#F4FBF7,stroke:#2B9473,color:#166049,stroke-width:1.5px;
+    classDef screen fill:#FFF9EB,stroke:#D7A352,color:#754E16,stroke-width:1.5px;
+    classDef decision fill:#F1F7FD,stroke:#6A90AE,color:#264E67,stroke-width:1.5px;
+    linkStyle default stroke:#BC785B,stroke-width:1.5px;
+    class start,login,reg,done action;
+    class hello,loginform,profile,home screen;
+    class has,valid,complete decision;

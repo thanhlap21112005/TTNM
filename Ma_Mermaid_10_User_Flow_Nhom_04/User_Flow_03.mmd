@@ -1,0 +1,29 @@
+flowchart LR
+    %% USER FLOW 03: NHẬN GỢI Ý VÀ LƯU NGHỀ MỤC TIÊU
+    start(("Xem kết quả<br/>trắc nghiệm"))
+    recs["3 nghề phù hợp<br/>+ lý do"]
+    pick(("Chọn<br/>một nghề"))
+    detail["Chi tiết<br/>nghề"]
+    fit{"Nghề phù<br/>hợp mục tiêu?"}
+    other(("Chọn nghề<br/>khác"))
+    save(("Lưu nghề<br/>mục tiêu"))
+    saved["Nghề mục tiêu<br/>đã lưu"]
+    end(("Xem<br/>lộ trình"))
+
+    start --> recs
+    recs --> pick
+    pick --> detail
+    detail --> fit
+    fit -->|Không| other
+    other -.->|Quay lại| recs
+    fit -->|Có| save
+    save --> saved
+    saved --> end
+
+    classDef action fill:#F4FBF7,stroke:#2B9473,color:#166049,stroke-width:1.5px;
+    classDef screen fill:#FFF9EB,stroke:#D7A352,color:#754E16,stroke-width:1.5px;
+    classDef decision fill:#F1F7FD,stroke:#6A90AE,color:#264E67,stroke-width:1.5px;
+    linkStyle default stroke:#BC785B,stroke-width:1.5px;
+    class start,pick,other,save,end action;
+    class recs,detail,saved screen;
+    class fit decision;

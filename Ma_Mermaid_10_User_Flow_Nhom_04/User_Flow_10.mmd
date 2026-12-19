@@ -1,0 +1,39 @@
+flowchart LR
+    %% USER FLOW 10: ỨNG TUYỂN VÀ THEO DÕI HỒ SƠ
+    start(("Chọn tin<br/>muốn ứng tuyển"))
+    detail["Chi tiết<br/>cơ hội"]
+    skill{"Đủ kỹ<br/>năng?"}
+    learn(("Xem lộ trình<br/>bổ sung"))
+    roadmap["Checklist<br/>kỹ năng"]
+    cv{"CV đã<br/>sẵn sàng?"}
+    create(("Tạo / sửa<br/>CV"))
+    editor["Mẫu CV<br/>người mới"]
+    apply(("Chọn<br/>Ứng tuyển"))
+    submitted{"Nộp hồ sơ<br/>thành công?"}
+    retry(("Kiểm tra /<br/>thử gửi lại"))
+    track["Theo dõi<br/>trạng thái"]
+    done(("Hoàn tất<br/>ứng tuyển"))
+
+    start --> detail
+    detail --> skill
+    skill -->|Không| learn
+    learn --> roadmap
+    roadmap -.->|Sau khi học| skill
+    skill -->|Có| cv
+    cv -->|Không| create
+    create --> editor
+    editor -.->|Sau khi lưu| cv
+    cv -->|Có| apply
+    apply --> submitted
+    submitted -->|Không| retry
+    retry -.->|Thử lại| apply
+    submitted -->|Có| track
+    track --> done
+
+    classDef action fill:#F4FBF7,stroke:#2B9473,color:#166049,stroke-width:1.5px;
+    classDef screen fill:#FFF9EB,stroke:#D7A352,color:#754E16,stroke-width:1.5px;
+    classDef decision fill:#F1F7FD,stroke:#6A90AE,color:#264E67,stroke-width:1.5px;
+    linkStyle default stroke:#BC785B,stroke-width:1.5px;
+    class start,learn,create,apply,retry,done action;
+    class detail,roadmap,editor,track screen;
+    class skill,cv,submitted decision;

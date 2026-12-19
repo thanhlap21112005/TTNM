@@ -1,0 +1,25 @@
+# dependencies & build output
+node_modules/
+dist/
+build/
+coverage/
+.expo/
+web-build/
+*.tsbuildinfo
+*.log
+
+# secrets (keep .env.example)
+.env
+.env.*
+!.env.example
+
+# local backups
+hệ thống/mam-nghe-backup-*/
+
+# OS / Office temp
+.DS_Store
+Thumbs.db
+~$*
+
+# generated mail output
+**/backend/outbox/
