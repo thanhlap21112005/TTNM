@@ -137,6 +137,8 @@ model Career {
   salarySource String?
   stability String?
   careerPath Json?
+  /// Các hướng đi trong cùng nghề (VD: kế toán thuế / kế toán nội bộ): nơi làm, công việc hằng ngày, phần mềm cần học.
+  tracks Json?
   /// Nhãn khớp với lựa chọn "Gia đình mong muốn bạn làm nghề gì?" (màn 37).
   familyTags Json?
   createdAt DateTime @default(now())

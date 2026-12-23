@@ -223,7 +223,7 @@ export function Results() {
           </Between>
           <View style={{ height: 10 }} />
           <Progress value={item.score} />
-          <T style={{ fontSize: 13.5, marginTop: 10 }}><B style={{ fontSize: 13.5 }}>Vì sao? </B>{item.reasons[0]}</T>
+          <T style={{ fontSize: 13.5, marginTop: 10 }}><B style={{ fontSize: 13.5 }}>Vì sao? </B>{item.reasons.join(' ')}</T>
           {item.improvements?.[0] ? <Muted style={{ fontSize: 13, marginTop: 4 }}>Cần bổ sung: {item.improvements[0]}</Muted> : null}
         </Card>
       ))}

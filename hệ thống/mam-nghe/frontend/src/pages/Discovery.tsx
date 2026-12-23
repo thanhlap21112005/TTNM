@@ -115,7 +115,7 @@ export function Results() {
             <Pill>{item.score}%</Pill>
           </div>
           <hr />
-          <p className="small">Vì sao? {item.reasons[0]}</p>
+          <p className="small">Vì sao? {item.reasons.join(' ')}</p>
         </Link>
       ))}
       <Note tone="amber">Gợi ý chỉ để tham khảo, chưa xét đủ chi phí và cơ hội thực tập — hãy xem chi tiết, so sánh trước khi quyết định.</Note>

@@ -191,7 +191,9 @@ export function RoadmapPage() {
         {dirty.length > 0 || pct === 0
           ? <Button onClick={save} disabled={busy || dirty.length === 0}>{busy ? 'Đang lưu…' : 'Cập nhật tiến độ'}</Button>
           : <Button onClick={() => go('/co-hoi')} arrow>Tìm cơ hội phù hợp</Button>}
-        {justSaved && <p className="hint">Đã lưu tiến độ. {pct === 100 ? 'Chúc mừng bạn đã hoàn thành lộ trình!' : 'Tiếp tục nhé!'}</p>}
+        {justSaved
+          ? <p className="hint">Đã lưu tiến độ. {pct === 100 ? 'Chúc mừng bạn đã hoàn thành lộ trình!' : 'Tiếp tục nhé!'}</p>
+          : <p className="hint">Tiến độ đã cập nhật được lưu lại • bận mùa gặt, quay lại vẫn học tiếp từ đây.</p>}
       </div>
     </Screen>
   );

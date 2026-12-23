@@ -7,7 +7,9 @@ import { api, errorText, send } from '../services/api';
 import { careerLabel, type Career, type Overview, type RecommendationSet, type Resource } from '../types/domain';
 
 /** Thứ tự hiển thị theo thiết kế màn 07. */
-const CODE_ORDER = ['QC', 'RD', 'KT', 'IT', 'SX', 'NN'];
+const CODE_ORDER = ['QC', 'RD', 'KT', 'MK', 'IT', 'SX', 'NN'];
+/** "Hai hướng trong nghề: A và B" / "Ba hướng trong nghề: A, B và C". */
+const tracksTitle = (t: { name: string }[]) => `${['', 'Một', 'Hai', 'Ba', 'Bốn'][t.length] ?? 'Các'} hướng trong nghề: ${t.slice(0, -1).map(x => x.name).join(', ')}${t.length > 1 ? ' và ' : ''}${t[t.length - 1].name}`;
 const toneOf = (c: Career) => (c.tone === 'amber' ? 'amber' : c.tone === 'blue' ? 'blue' : '');
 
 /* Màn 07 – Khám phá nghề nghiệp */
@@ -87,11 +89,26 @@ export function CareerDetail() {
       <div className="video">
         <Link to={`/video/${c.id}`} className="video-frame" aria-label="Xem video một ngày làm việc"><span className="play"><Play size={28} fill="currentColor" /></span></Link>
         <b>{video?.title ?? 'Video minh họa quy trình làm việc'}</b>
+        {c.workday && <p className="small" style={{ margin: '8px 0 0' }}>{c.workday}</p>}
+        <span className="muted small">Tóm tắt bằng chữ từ chia sẻ của người đi trước • nội dung minh họa</span>
       </div>
       <h3 className="section">Công việc chính</h3>
       <ul className="ticks">{(c.tasks ?? [c.workday]).map(t => <li key={t}>{t}</li>)}</ul>
       <h3 className="section">Kỹ năng cần có</h3>
       <div className="chips" style={{ marginTop: 0 }}>{c.skills.map(s => <Pill key={s.skillId}>{s.skill.name}</Pill>)}</div>
+      {c.tracks?.length ? <>
+        <h3 className="section">{tracksTitle(c.tracks)}</h3>
+        {c.tracks.map((t, i) => (
+          <div key={t.name} className="card" style={{ marginTop: i ? 10 : 0 }}>
+            <h3 style={{ fontSize: 16 }}>{t.name}</h3>
+            <p className="muted small" style={{ margin: '2px 0 0' }}>{t.place}</p>
+            <p className="small" style={{ margin: '8px 0' }}><b>Hằng ngày:</b> {t.daily}</p>
+            <p className="muted small" style={{ margin: '0 0 6px' }}>Phần mềm cần học</p>
+            <div className="chips" style={{ marginTop: 0 }}>{t.software.map(s => <Pill key={s} tone={i ? 'white' : 'amber'}>{s}</Pill>)}</div>
+          </div>
+        ))}
+        <p className="small source">Chưa chắc chọn hướng nào? <Link to={`/hoi-nguoi-di-truoc?nghe=${c.id}`}>Hỏi người đi trước ›</Link></p>
+      </> : null}
       {(c.salaryMin || c.careerPath?.length) && <>
         <h3 className="section">Thu nhập & triển vọng</h3>
         <div className="card">
@@ -153,7 +170,7 @@ export function Compare() {
       {careers.error && <ErrorBox text={careers.error} />}
       {chosen.length > 0 && (
         <table className="compare">
-          <thead><tr><th>Tiêu chí</th>{chosen.map(c => <th key={c.id}><Link to={`/nghe/${c.id}`} className="pill mint">{c.code === 'SX' ? 'Sản xuất' : c.code === 'RD' ? 'R&D' : c.code}</Link></th>)}</tr></thead>
+          <thead><tr><th>Tiêu chí</th>{chosen.map(c => <th key={c.id}><Link to={`/nghe/${c.id}`} className="pill mint">{c.code === 'SX' ? 'Sản xuất' : c.code === 'RD' ? 'R&D' : c.code === 'MK' ? 'Marketing' : c.code}</Link></th>)}</tr></thead>
           <tbody>{rows.map(([label, get]) => <tr key={label}><td>{label}</td>{chosen.map(c => <td key={c.id}>{get(c)}</td>)}</tr>)}</tbody>
         </table>
       )}
@@ -195,6 +212,7 @@ export function TargetCareer() {
         <h2>{careerLabel(t)}</h2>
         <p>Ngành {t.category.name}</p>
         <p style={{ color: '#fff', fontWeight: 700, marginTop: 14 }}>Bắt đầu hành trình học kỹ năng</p>
+        <p className="small" style={{ margin: '4px 0 0' }}>Bạn có thể đổi nghề mục tiêu bất cứ lúc nào.</p>
       </Link>
       <h3 className="section">Bạn muốn làm gì tiếp theo?</h3>
       {items.map(i => (
@@ -204,7 +222,10 @@ export function TargetCareer() {
         </Link>
       ))}
       <LinkCard to="/ky-nang-con-thieu" tone="mint" title="Kỹ năng còn thiếu của từng nghề" text="Đối chiếu với các nghề bạn đã lưu" />
-      <div className="actions"><Button to={nextItem.to} arrow>{nextItem.title} ngay</Button></div>
+      <div className="actions">
+        <Button to={nextItem.to} arrow>{nextItem.title} ngay</Button>
+        <Button kind="ghost" to="/kham-pha">Đổi nghề mục tiêu</Button>
+      </div>
     </Screen>
   );
 }
@@ -215,6 +236,9 @@ export function Experience() {
   const [careerId, setCareerId] = useState<number | null>(null);
   const toast = useToast();
   const { data, loading, error } = useApi<{ careerId: number; careers: { id: number; shortName: string | null; name: string; code: string | null }[]; video: Resource | null; resources: Resource[] }>(`/experience${careerId ? `?careerId=${careerId}` : ''}`);
+  // Chia sẻ của người đi trước cho nghề đang chọn (câu trả lời được đánh giá hữu ích nhất).
+  const sharing = useApi<{ answered: { id: number; question: string; answer: string | null; mentorName: string | null }[] }>(data ? `/mentors?careerId=${data.careerId}` : null);
+  const story = sharing.data?.answered.find(a => a.answer);
   const tones = ['', 'amber', 'blue'];
   // Nguồn học nội bộ: phỏng vấn → màn 29, portfolio/dự án → màn 27.
   const internal = (title: string) => (/phỏng vấn/i.test(title) ? `/phong-van?nghe=${data?.careerId}` : /portfolio|dự án|nhật ký/i.test(title) ? `/du-an?nghe=${data?.careerId}` : null);
@@ -243,6 +267,16 @@ export function Experience() {
               <div><h3>{r.title}</h3><p className="muted small">{r.subtitle}</p></div>
             </button>
           ))}
+          {story && (
+            <>
+              <h3 className="section">Chia sẻ từ người đi trước</h3>
+              <div className="card">
+                <p className="muted small" style={{ margin: 0 }}>Hỏi: {story.question}</p>
+                <p style={{ margin: '8px 0' }}>“{story.answer}”</p>
+                <p className="muted small" style={{ margin: 0 }}>— {story.mentorName ?? 'Người đi trước'} • nội dung minh họa</p>
+              </div>
+            </>
+          )}
           <LinkCard to={`/hoi-nguoi-di-truoc?nghe=${data.careerId}`} tone="dark" title="Hỏi người đi trước" text="Cựu SV & giảng viên trả lời câu hỏi của bạn" />
         </>
       )}

@@ -178,7 +178,9 @@ export function RoadmapPage() {
         <B style={{ color: C.leaf, fontSize: 14 }}>Tuần {currentWeek} / {weeks.length}</B>
         <Text style={{ color: C.white, fontSize: 28, fontWeight: '800', marginTop: 8, marginBottom: 14 }}>{pct}% hoàn thành</Text>
         <Progress value={pct} light />
-        {!!justSaved && <HeroText style={{ marginTop: 12 }}>{pct === 100 ? '🎉 Chúc mừng bạn đã hoàn thành lộ trình! Hãy đánh giá lại kỹ năng.' : '✓ Đã lưu tiến độ. Tiếp tục nhé!'}</HeroText>}
+        {justSaved
+          ? <HeroText style={{ marginTop: 12 }}>{pct === 100 ? '🎉 Chúc mừng bạn đã hoàn thành lộ trình! Hãy đánh giá lại kỹ năng.' : '✓ Đã lưu tiến độ. Tiếp tục nhé!'}</HeroText>
+          : <HeroText style={{ marginTop: 12 }}>Tiến độ đã cập nhật được lưu lại • bận mùa gặt, quay lại vẫn học tiếp từ đây.</HeroText>}
       </Hero>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20, marginTop: 16 }} contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}>
         {weeks.map(w => {

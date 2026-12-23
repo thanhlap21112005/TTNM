@@ -25,6 +25,8 @@ function optionalUser(req: AuthRequest) {
   try { return jwt.verify(token, env.jwtSecret) as { id: number }; } catch { return null; }
 }
 const needsOf = (j: JobRow): SkillNeed[] => j.skills.map(s => ({ skillId: s.skillId, name: s.skill.name, requiredLevel: s.requiredLevel as Level }));
+const strings = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
+const hasMentor = (j: JobRow) => [...strings(j.tags), ...strings((j.companyInfo as { benefits?: unknown } | null)?.benefits)].some(t => /hướng dẫn/i.test(t));
 const idList = (v: unknown) => String(v ?? '').split(',').map(Number).filter(n => Number.isInteger(n) && n > 0);
 
 /* Màn 14 – Cơ hội gần bạn: lọc theo từ khóa, tỉnh, phường + bán kính, người mới, chi phí thấp */
@@ -44,11 +46,14 @@ router.get('/', async (req: AuthRequest, res, next) => {
         province && !(useArea && area.wards.length) ? { OR: [{ province }, { remote: true }] } : {},
         req.query.beginner === '1' ? { beginnerFriendly: true } : {},
         req.query.lowCost === '1' ? { lowCost: true } : {},
+        req.query.remote === '1' ? { remote: true } : {},
         req.query.type ? { type: String(req.query.type) } : {},
         req.query.careerId ? { careerId: idSchema.parse(req.query.careerId) } : {},
       ],
     };
     let jobs = await prisma.jobPosting.findMany({ where, include, orderBy: { id: 'asc' } });
+    // "Có hướng dẫn": tin có nhãn hoặc phúc lợi có người hướng dẫn (SV02 – yên tâm hơn khi có người kèm).
+    if (req.query.mentor === '1') jobs = jobs.filter(hasMentor);
     if (useArea && area.wards.length) jobs = jobs.filter(j => inArea(area, j));
     const [scores, levels] = user ? await Promise.all([matchScores(user.id), studentSkills(user.id)]) : [{}, {}];
     const anchor = anchorOf(area);

@@ -25,11 +25,13 @@ export function Jobs() {
   const [province, setProvince] = useState<string | null>(null);
   const [beginner, setBeginner] = useState(false);
   const [lowCost, setLowCost] = useState(params.get('chi-phi') === '1');
+  const [remote, setRemote] = useState(false);
+  const [mentor, setMentor] = useState(false);
   const careerId = params.get('nghe');
   useEffect(() => { const t = setTimeout(() => setDebounced(q), 300); return () => clearTimeout(t); }, [q]);
   const home = overview.data?.profile?.priorityArea ?? overview.data?.profile?.province ?? '';
   const area = province ?? home;
-  const query = new URLSearchParams({ area: '1', ...(debounced ? { q: debounced } : {}), ...(area ? { province: area } : {}), ...(beginner ? { beginner: '1' } : {}), ...(lowCost ? { lowCost: '1' } : {}), ...(careerId ? { careerId } : {}) }).toString();
+  const query = new URLSearchParams({ area: '1', ...(debounced ? { q: debounced } : {}), ...(area ? { province: area } : {}), ...(beginner ? { beginner: '1' } : {}), ...(lowCost ? { lowCost: '1' } : {}), ...(remote ? { remote: '1' } : {}), ...(mentor ? { mentor: '1' } : {}), ...(careerId ? { careerId } : {}) }).toString();
   const [res, setRes] = useState<JobsResponse | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -58,6 +60,8 @@ export function Jobs() {
         )}
         <button className={`chip ${beginner ? 'on' : ''}`} aria-pressed={beginner} onClick={() => setBeginner(!beginner)}>Người mới</button>
         <button className={`chip ${lowCost ? 'on' : ''}`} aria-pressed={lowCost} onClick={() => setLowCost(!lowCost)}>Chi phí thấp</button>
+        <button className={`chip ${remote ? 'on' : ''}`} aria-pressed={remote} onClick={() => setRemote(!remote)}>Từ xa</button>
+        <button className={`chip ${mentor ? 'on' : ''}`} aria-pressed={mentor} onClick={() => setMentor(!mentor)}>Có hướng dẫn</button>
       </div>
       {wards.length > 0 && <p className="muted small" style={{ margin: '6px 0 0' }}>Trong bán kính {res?.area.radiusKm} km{res?.area.home ? ` • khoảng cách tính từ ${res.area.home}` : ''}</p>}
       <div className="between"><h3 className="section">Gợi ý cơ hội</h3><Link to="/nghe-gan-ban" className="link-btn small">Nghề gần bạn ›</Link></div>
@@ -74,14 +78,15 @@ export function Jobs() {
           <div className="row">
             <Pill>{j.match !== null ? `Phù hợp: ${j.match}%` : 'Chưa đánh giá'}</Pill>
             {(j.tags ?? []).slice(0, 1).map(t => <Pill key={t} tone="white" className="outline-pill">{t}</Pill>)}
+            {j.isSample && <Pill tone="amber">Tin minh họa</Pill>}
           </div>
         </Link>
       ))}
       {!loading && res && !res.data.length && (
         <Empty icon={<BriefcaseBusiness />} title="Chưa có cơ hội phù hợp" text="Hãy mở rộng bán kính, chọn thêm phường/xã hoặc bỏ bớt bộ lọc."
-          action={<div className="stack"><Button kind="soft" className="center-text" to="/loc-khu-vuc">Đổi khu vực</Button><Button kind="ghost" onClick={() => { setProvince(''); setBeginner(false); setLowCost(false); setQ(''); }}>Xóa bộ lọc</Button></div>} />
+          action={<div className="stack"><Button kind="soft" className="center-text" to="/loc-khu-vuc">Đổi khu vực</Button><Button kind="ghost" onClick={() => { setProvince(''); setBeginner(false); setLowCost(false); setRemote(false); setMentor(false); setQ(''); }}>Xóa bộ lọc</Button></div>} />
       )}
-      <Note tone="amber">Thông tin cơ hội cần kiểm chứng trước khi ứng tuyển</Note>
+      <Note tone="amber">Tin minh họa • thông tin cơ hội cần kiểm chứng nguồn trước khi ứng tuyển</Note>
     </Screen>
   );
 }

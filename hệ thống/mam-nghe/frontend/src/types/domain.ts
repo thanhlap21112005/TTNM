@@ -11,7 +11,10 @@ export type Career = {
   majors?: string[] | null; tasks?: string[] | null; compare?: Compare | null; category: { name: string };
   skills: CareerSkill[]; resources?: Resource[]; sources?: { id: number; label: string; url: string }[];
   salaryMin?: number | null; salaryMax?: number | null; salarySource?: string | null; stability?: string | null; careerPath?: string[] | null; familyTags?: string[] | null;
+  tracks?: CareerTrack[] | null;
 };
+/** Một hướng đi trong cùng nghề (VD: kế toán thuế / kế toán nội bộ). */
+export type CareerTrack = { name: string; place: string; daily: string; software: string[] };
 export type Recommendation = { careerId: number; score: number; reasons: string[]; improvements: string[]; career?: Career };
 export type RecommendationSet = { attemptId: number; summary: string; items: Recommendation[] } | null;
 
@@ -85,7 +88,7 @@ export const LEVELS: { value: Level; label: string; hint: string }[] = [
   { value: 'BASIC', label: 'Căn bản', hint: 'Biết căn bản, đang luyện' },
   { value: 'LEARNING', label: 'Mới học', hint: 'Mới học, ít thực hành' },
 ];
-export const MAJORS = ['Công nghệ thực phẩm', 'Công nghệ thông tin', 'Kế toán', 'Nông nghiệp', 'Khác'];
+export const MAJORS = ['Công nghệ thực phẩm', 'Công nghệ thông tin', 'Kế toán', 'Quản trị kinh doanh', 'Nông nghiệp', 'Khác'];
 export const PROVINCES = ['Vĩnh Long', 'Cần Thơ', 'Đồng Tháp', 'An Giang', 'Cà Mau', 'TP. Hồ Chí Minh', 'Tây Ninh', 'Hà Nội', 'Khác'];
 
 /** "Nguyễn Ngọc Hân" → "Ngọc Hân" (tên gọi), "NH" (chữ viết tắt). */

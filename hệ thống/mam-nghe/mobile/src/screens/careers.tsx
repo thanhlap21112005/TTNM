@@ -10,7 +10,9 @@ import { api, errorText, send } from '@/lib/api';
 import { careerLabel, type Career, type Criterion, type Decision, type Overview, type RecommendationSet, type Resource } from '@/lib/domain';
 import { C, R, shadow } from '@/lib/theme';
 
-const CODE_ORDER = ['QC', 'RD', 'KT', 'IT', 'SX', 'NN'];
+const CODE_ORDER = ['QC', 'RD', 'KT', 'MK', 'IT', 'SX', 'NN'];
+/** "Hai hướng trong nghề: A và B" / "Ba hướng trong nghề: A, B và C". */
+const tracksTitle = (t: { name: string }[]) => `${['', 'Một', 'Hai', 'Ba', 'Bốn'][t.length] ?? 'Các'} hướng trong nghề: ${t.slice(0, -1).map(x => x.name).join(', ')}${t.length > 1 ? ' và ' : ''}${t[t.length - 1].name}`;
 const codeColors = (tone?: string | null) => (tone === 'amber' ? { bg: C.amberBg, fg: C.amber } : tone === 'blue' ? { bg: C.blueBg, fg: C.blue } : { bg: C.mint, fg: C.primary });
 
 /** Ô mã nghề (QC, RD, KT…) có màu theo nhóm. */
@@ -123,10 +125,24 @@ export function CareerDetail({ id }: { id: string }) {
       </Hero>
       <Section>Một ngày làm việc</Section>
       <VideoFrame onPress={() => go(`/video/${c.id}`)} title={video?.title ?? 'Video minh họa quy trình làm việc'} />
+      {!!c.workday && <Card><T style={{ fontSize: 14 }}>{c.workday}</T><Hint style={{ textAlign: 'left', marginTop: 6 }}>Tóm tắt bằng chữ từ chia sẻ của người đi trước • nội dung minh họa</Hint></Card>}
       <Section>Công việc chính</Section>
       <Ticks items={c.tasks ?? [c.workday]} />
       <Section>Kỹ năng cần có</Section>
       <Chips style={{ marginTop: 0 }}>{c.skills.map(s => <Pill key={s.skillId}>{s.skill.name}</Pill>)}</Chips>
+      {c.tracks?.length ? <>
+        <Section>{tracksTitle(c.tracks)}</Section>
+        {c.tracks.map((t, i) => (
+          <Card key={t.name}>
+            <B style={{ fontSize: 16 }}>{t.name}</B>
+            <Muted style={{ fontSize: 12.5, marginTop: 2 }}>{t.place}</Muted>
+            <T style={{ fontSize: 13.5, marginTop: 8 }}><B style={{ fontSize: 13.5 }}>Hằng ngày: </B>{t.daily}</T>
+            <Muted style={{ fontSize: 12.5, marginTop: 8 }}>Phần mềm cần học</Muted>
+            <Chips style={{ marginTop: 6 }}>{t.software.map(s => <Pill key={s} tone={i ? 'white' : 'amber'}>{s}</Pill>)}</Chips>
+          </Card>
+        ))}
+        <LinkText href={`/hoi-nguoi-di-truoc?nghe=${c.id}`}>Chưa chắc chọn hướng nào? Hỏi người đi trước ›</LinkText>
+      </> : null}
       {(c.salaryMin || c.careerPath?.length) ? <>
         <Section>Thu nhập & triển vọng</Section>
         <Card>
@@ -183,7 +199,7 @@ export function Compare() {
       {!!careers.error && <ErrorBox text={careers.error} />}
       {chosen.length > 0 && (
         <CompareTable
-          head={chosen.map(c => <Pressable key={c.id} onPress={() => go(`/nghe/${c.id}`)}><Pill>{c.code === 'SX' ? 'Sản xuất' : c.code === 'RD' ? 'R&D' : c.code ?? careerLabel(c)}</Pill><Muted style={{ fontSize: 11.5, marginTop: 4 }} numberOfLines={2}>{careerLabel(c)}</Muted></Pressable>)}
+          head={chosen.map(c => <Pressable key={c.id} onPress={() => go(`/nghe/${c.id}`)}><Pill>{c.code === 'SX' ? 'Sản xuất' : c.code === 'RD' ? 'R&D' : c.code === 'MK' ? 'Marketing' : c.code ?? careerLabel(c)}</Pill><Muted style={{ fontSize: 11.5, marginTop: 4 }} numberOfLines={2}>{careerLabel(c)}</Muted></Pressable>)}
           rows={rows.map(([label, get]) => ({ label, cells: chosen.map(get) }))} />
       )}
       {!!best && <Note>{`Gợi ý: ${careerLabel(best).toLowerCase()} ${score(best.id) !== undefined ? 'phù hợp lựa chọn của bạn nhất.' : 'là lựa chọn đáng tìm hiểu.'}`}</Note>}
@@ -222,6 +238,7 @@ export function TargetCareer() {
         <HeroTitle>{careerLabel(t)}</HeroTitle>
         <HeroText>Ngành {t.category.name}</HeroText>
         <B style={{ color: C.white, marginTop: 14 }}>Bắt đầu hành trình học kỹ năng →</B>
+        <HeroText style={{ marginTop: 4 }}>Bạn có thể đổi nghề mục tiêu bất cứ lúc nào.</HeroText>
       </Hero>
       <Section>Bạn muốn làm gì tiếp theo?</Section>
       {items.map(i => (
@@ -234,6 +251,7 @@ export function TargetCareer() {
         </Card>
       ))}
       <LinkCard href="/ky-nang-con-thieu" tone="mint" title="Kỹ năng còn thiếu của từng nghề" text="Đối chiếu với các nghề bạn đã lưu" />
+      <Button kind="ghost" href="/kham-pha">Đổi nghề mục tiêu</Button>
     </Screen>
   );
 }
@@ -243,6 +261,9 @@ export function Experience() {
   const [careerId, setCareerId] = useState<number | null>(null);
   const toast = useToast();
   const { data, loading, error } = useApi<{ careerId: number; careers: { id: number; shortName: string | null; name: string; code: string | null }[]; video: Resource | null; resources: Resource[] }>(`/experience${careerId ? `?careerId=${careerId}` : ''}`);
+  // Chia sẻ của người đi trước cho nghề đang chọn (câu trả lời được đánh giá hữu ích nhất).
+  const sharing = useApi<{ answered: { id: number; question: string; answer: string | null; mentorName: string | null }[] }>(data ? `/mentors?careerId=${data.careerId}` : null);
+  const story = sharing.data?.answered.find(a => a.answer);
   const tones = [C.mint, C.amberBg, C.blueBg];
   const internal = (title: string) => (/phỏng vấn/i.test(title) ? `/phong-van?nghe=${data?.careerId}` : /portfolio|dự án|nhật ký/i.test(title) ? `/du-an?nghe=${data?.careerId}` : null);
   return (
@@ -264,6 +285,14 @@ export function Experience() {
             </Row>
           </Card>
         ))}
+        {!!story && <>
+          <Section>Chia sẻ từ người đi trước</Section>
+          <Card>
+            <Muted style={{ fontSize: 13 }}>Hỏi: {story.question}</Muted>
+            <T style={{ fontSize: 14, marginTop: 8 }}>“{story.answer}”</T>
+            <Muted style={{ fontSize: 12.5, marginTop: 8 }}>— {story.mentorName ?? 'Người đi trước'} • nội dung minh họa</Muted>
+          </Card>
+        </>}
         <LinkCard href={`/hoi-nguoi-di-truoc?nghe=${data.careerId}`} tone="dark" title="Hỏi người đi trước" text="Cựu SV & giảng viên trả lời câu hỏi của bạn" />
       </>}
     </Screen>

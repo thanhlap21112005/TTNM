@@ -88,6 +88,7 @@ const questions: { content: string; options: Opt[] }[] = [
     ['Logic, có hệ thống', 'Mọi thứ cần có lý do', 'du_lieu'] ] },
 ];
 
+type TrackDef = { name: string; place: string; daily: string; software: string[] };
 type SkillDef = { name: string; required: Proficiency; weight: number; focusTitle: string; focusHint: string };
 type CareerDef = {
   legacyName?: string; name: string; shortName: string; code: string; tone: string; category: string;
@@ -96,7 +97,8 @@ type CareerDef = {
   traits: Partial<Record<Trait, number>>; tasks: string[];
   compare: { task: string; detail: string; agri: string; skill: string; env: string };
   skills: SkillDef[]; roadmap: { week: number; title: string; detail: string }[];
-  video: string; resources: { title: string; subtitle: string }[];
+  video: string; resources: { title: string; subtitle: string; url?: string }[];
+  tracks?: TrackDef[];
 };
 
 const careers: CareerDef[] = [
@@ -129,7 +131,7 @@ const careers: CareerDef[] = [
       { week: 4, title: 'Tìm cơ hội thực tập gần quê', detail: 'Lưu ít nhất 2 cơ hội phù hợp' },
     ],
     video: 'Một ngày của nhân viên QC',
-    resources: [{ title: 'Bắt đầu với Excel', subtitle: 'Cơ bản • Thực hành' }, { title: 'Kỹ năng phỏng vấn', subtitle: 'Câu hỏi và cách trả lời' }, { title: 'Portfolio cá nhân', subtitle: 'Cách trình bày dự án' }],
+    resources: [{ title: 'Bắt đầu với Excel', subtitle: 'Microsoft hỗ trợ • Tiếng Việt', url: 'https://support.microsoft.com/vi-vn/excel' }, { title: 'Kỹ năng phỏng vấn', subtitle: 'Câu hỏi và cách trả lời' }, { title: 'Portfolio cá nhân', subtitle: 'Cách trình bày dự án' }],
   },
   {
     name: 'Nghiên cứu & phát triển sản phẩm (R&D)', shortName: 'Nghiên cứu sản phẩm', code: 'RD', tone: 'amber',
@@ -185,7 +187,7 @@ const careers: CareerDef[] = [
       { week: 4, title: 'Tìm cơ hội tại nhà máy gần quê', detail: 'Lưu ít nhất 2 cơ hội phù hợp' },
     ],
     video: 'Một ca làm việc ở nhà máy chế biến',
-    resources: [{ title: 'Lập kế hoạch với Excel', subtitle: 'Cơ bản • Thực hành' }, { title: 'Kỹ năng phỏng vấn', subtitle: 'Câu hỏi và cách trả lời' }, { title: 'Giao tiếp nơi làm việc', subtitle: 'Giao việc, phản hồi' }],
+    resources: [{ title: 'Lập kế hoạch với Excel', subtitle: 'Microsoft hỗ trợ • Tiếng Việt', url: 'https://support.microsoft.com/vi-vn/excel' }, { title: 'Kỹ năng phỏng vấn', subtitle: 'Câu hỏi và cách trả lời' }, { title: 'Giao tiếp nơi làm việc', subtitle: 'Giao việc, phản hồi' }],
   },
   {
     legacyName: 'Nhân viên kế toán',
@@ -213,8 +215,42 @@ const careers: CareerDef[] = [
       { week: 4, title: 'Hoàn thiện CV', detail: 'Nêu kỹ năng Excel, cẩn thận' },
       { week: 4, title: 'Tìm cơ hội thực tập kế toán', detail: 'Lưu ít nhất 2 cơ hội phù hợp' },
     ],
+    // Persona Trâm / SV02: chưa phân biệt kế toán thuế và kế toán nội bộ → thẻ "Hai hướng trong nghề" ở màn 08.
+    tracks: [
+      { name: 'Kế toán thuế', place: 'Doanh nghiệp, đại lý thuế, hộ kinh doanh', daily: 'Kiểm tra hóa đơn điện tử, lập tờ khai thuế GTGT, TNCN theo tháng/quý; cuối năm quyết toán và giải trình với cơ quan thuế.', software: ['HTKK (lập tờ khai)', 'eTax (nộp thuế điện tử)', 'Tra cứu hóa đơn điện tử'] },
+      { name: 'Kế toán nội bộ', place: 'Doanh nghiệp, hợp tác xã', daily: 'Kiểm tra chứng từ thu chi, theo dõi công nợ và tồn kho; cuối tháng lập báo cáo chi phí cho ban giám đốc hoặc HTX.', software: ['Excel (VLOOKUP, PivotTable)', 'Phần mềm kế toán (MISA, FAST…)'] },
+    ],
     video: 'Một ngày của kế toán hợp tác xã',
-    resources: [{ title: 'Bắt đầu với Excel', subtitle: 'Cơ bản • Thực hành' }, { title: 'Chứng từ kế toán', subtitle: 'Mẫu và cách lập' }, { title: 'Kỹ năng phỏng vấn', subtitle: 'Câu hỏi và cách trả lời' }],
+    resources: [{ title: 'Bắt đầu với Excel', subtitle: 'Microsoft hỗ trợ • Tiếng Việt', url: 'https://support.microsoft.com/vi-vn/excel' }, { title: 'Chứng từ kế toán', subtitle: 'Mẫu và cách lập' }, { title: 'Kỹ năng phỏng vấn', subtitle: 'Câu hỏi và cách trả lời' }],
+  },
+  {
+    // Persona SV03 – Phạm Gia Hân (QTKD): muốn thử marketing nội dung; ba mẹ thích văn phòng ổn định.
+    name: 'Chuyên viên marketing nội dung', shortName: 'Marketing nội dung', code: 'MK', tone: 'amber',
+    category: 'Kinh doanh – Marketing', subtitle: 'Kinh doanh • Nội dung số, bán hàng online', highlight: 'Đưa nông sản quê lên mạng', nearHome: true,
+    description: 'Lên ý tưởng, viết bài, chụp ảnh và làm video ngắn để giới thiệu sản phẩm, thương hiệu – kể cả nông sản, sản phẩm OCOP địa phương', majors: ['Quản trị kinh doanh'],
+    workday: 'Sáng lên ý tưởng bài đăng cho sản phẩm (ví dụ trái cây sấy, gạo của HTX), chụp ảnh và viết nội dung; chiều đăng lên fanpage, TikTok và trả lời bình luận; cuối ngày xem số liệu tương tác để chỉnh kế hoạch tuần sau.',
+    agricultureRelation: 'Có thể – bán nông sản, sản phẩm OCOP online', workEnvironment: 'Văn phòng / từ xa',
+    traits: { sang_tao: 3, to_chuc: 1, cong_nghe: 1 },
+    tasks: ['Lên kế hoạch nội dung theo tuần', 'Viết bài, chụp ảnh, dựng video ngắn', 'Theo dõi tương tác và báo cáo kết quả'],
+    compare: { task: 'Sáng tạo nội dung', detail: 'Cần', agri: 'Có thể', skill: 'Viết, hình ảnh', env: 'Văn phòng' },
+    skills: [
+      { name: 'Viết nội dung', required: 'KNOWN', weight: 2, focusTitle: 'Viết nội dung bán hàng', focusHint: 'Tiêu đề, lợi ích sản phẩm, lời kêu gọi' },
+      { name: 'Thiết kế hình ảnh cơ bản', required: 'BASIC', weight: 1, focusTitle: 'Thiết kế ảnh đăng bài', focusHint: 'Bố cục, màu sắc, công cụ miễn phí' },
+      { name: 'Quản lý mạng xã hội', required: 'BASIC', weight: 2, focusTitle: 'Quản lý fanpage, TikTok', focusHint: 'Lịch đăng, trả lời khách' },
+      { name: 'Phân tích dữ liệu', required: 'BASIC', weight: 1, focusTitle: 'Đọc số liệu tương tác', focusHint: 'Lượt tiếp cận, tỉ lệ tương tác' },
+    ],
+    roadmap: [
+      { week: 1, title: 'Tìm hiểu nghề marketing nội dung', detail: 'Xem một ngày làm việc, ghi 3 điều rút ra' },
+      { week: 1, title: 'Phân tích 3 fanpage nông sản', detail: 'Họ đăng gì, khi nào, bài nào nhiều tương tác' },
+      { week: 2, title: 'Viết 3 bài giới thiệu sản phẩm', detail: 'Ví dụ: trái cây, gạo của gia đình hoặc HTX' },
+      { week: 2, title: 'Thiết kế ảnh cho bài đăng', detail: 'Dùng công cụ thiết kế miễn phí' },
+      { week: 3, title: 'Lập lịch nội dung 2 tuần', detail: 'Bảng Excel: ngày, chủ đề, kênh' },
+      { week: 3, title: 'Đọc số liệu tương tác', detail: 'Ghi lại lượt tiếp cận và bình luận' },
+      { week: 4, title: 'Gom bài viết thành portfolio', detail: '5 bài tốt nhất kèm số liệu' },
+      { week: 4, title: 'Tìm thực tập marketing gần quê', detail: 'Lưu ít nhất 2 cơ hội phù hợp' },
+    ],
+    video: 'Một ngày của người làm marketing nội dung',
+    resources: [{ title: 'Marketing số cơ bản', subtitle: 'Grow with Google • Miễn phí', url: 'https://grow.google/' }, { title: 'Quảng cáo, nội dung trên Facebook', subtitle: 'Meta Blueprint • Miễn phí', url: 'https://www.facebook.com/business/learn' }, { title: 'Portfolio cá nhân', subtitle: 'Cách trình bày dự án' }],
   },
   {
     legacyName: 'Lập trình viên',
@@ -245,8 +281,14 @@ const careers: CareerDef[] = [
       { week: 4, title: 'Hoàn thiện portfolio', detail: 'README rõ ràng, ảnh chụp màn hình' },
       { week: 4, title: 'Tìm cơ hội thực tập web', detail: 'Lưu ít nhất 2 cơ hội phù hợp' },
     ],
+    // Persona Minh An / SV01: phân vân giữa lập trình web, kiểm thử và thiết kế giao diện.
+    tracks: [
+      { name: 'Lập trình web', place: 'Công ty phần mềm, làm từ xa', daily: 'Đọc yêu cầu, viết mã giao diện và kết nối API, kiểm tra trên trình duyệt rồi đẩy mã lên GitHub.', software: ['VS Code', 'Git / GitHub', 'HTML, CSS, JavaScript'] },
+      { name: 'Kiểm thử phần mềm', place: 'Công ty phần mềm, nhóm QA', daily: 'Viết kịch bản kiểm thử, chạy thử từng chức năng, ghi lỗi và kiểm tra lại sau khi lập trình viên sửa.', software: ['Excel / Google Sheets (test case)', 'Jira (ghi lỗi)', 'Postman (kiểm thử API)'] },
+      { name: 'Thiết kế giao diện', place: 'Công ty phần mềm, agency, làm tự do', daily: 'Tìm hiểu người dùng, vẽ wireframe, thiết kế màn hình và nguyên mẫu, trao đổi với lập trình viên.', software: ['Figma', 'FigJam (sơ đồ, user flow)'] },
+    ],
     video: 'Một ngày của lập trình viên web',
-    resources: [{ title: 'HTML/CSS căn bản', subtitle: 'Cơ bản • Thực hành' }, { title: 'Git cho người mới', subtitle: 'Commit, push, pull' }, { title: 'Portfolio cá nhân', subtitle: 'Cách trình bày dự án' }],
+    resources: [{ title: 'HTML/CSS căn bản', subtitle: 'MDN Web Docs • Tiếng Anh', url: 'https://developer.mozilla.org/en-US/docs/Learn_web_development' }, { title: 'Git cho người mới', subtitle: 'GitHub Docs • Tiếng Anh', url: 'https://docs.github.com/en/get-started' }, { title: 'Portfolio cá nhân', subtitle: 'Cách trình bày dự án' }],
   },
   {
     legacyName: 'Kỹ thuật viên nông nghiệp',
@@ -285,6 +327,7 @@ const careerExtra: Record<string, { salary: [number, number]; stability: string;
   RD: { salary: [8, 12], stability: 'Khá', path: ['Nhân viên R&D', 'Chuyên viên phát triển sản phẩm', 'Trưởng phòng R&D'], familyTags: ['Gắn với nông nghiệp'] },
   SX: { salary: [9, 14], stability: 'Cao', path: ['Giám sát ca', 'Trưởng chuyền', 'Quản lý xưởng'], familyTags: ['Gắn với nông nghiệp'] },
   KT: { salary: [7, 9], stability: 'Rất cao', path: ['Kế toán viên', 'Kế toán tổng hợp', 'Kế toán trưởng'], familyTags: ['Kế toán', 'Văn phòng ổn định'] },
+  MK: { salary: [7, 12], stability: 'Khá', path: ['Nhân viên nội dung', 'Chuyên viên marketing', 'Trưởng nhóm marketing'], familyTags: ['Văn phòng ổn định'] },
   IT: { salary: [8, 15], stability: 'Khá', path: ['Lập trình viên mới', 'Lập trình viên chính', 'Trưởng nhóm kỹ thuật'], familyTags: ['Văn phòng ổn định'] },
   NN: { salary: [6, 9], stability: 'Khá', path: ['Kỹ thuật viên', 'Cán bộ khuyến nông', 'Trưởng trạm / quản lý HTX'], familyTags: ['Gắn với nông nghiệp', 'Công chức'] },
 };
@@ -347,6 +390,10 @@ const sampleJobs: JobDef[] = [
     requirements: ['Sinh viên ngành Kế toán năm 2 trở lên', 'Cẩn thận với số liệu', 'Biết Excel'],
     ward: 'Phường Long Châu', stipend: 1500, deadline: '2027-01-25', company: { industry: 'HTX dịch vụ nông nghiệp', size: '20–30 nhân sự', benefits: ['Có người hướng dẫn'] },
     skills: [['Excel', 'BASIC'], ['Chứng từ kế toán', 'LEARNING']] },
+  { title: 'Thực tập marketing nội dung cho HTX', short: 'Thực tập marketing HTX', employer: 'Đơn vị minh họa M', province: 'Vĩnh Long', type: 'Thực tập', career: 'Chuyên viên marketing nội dung', tags: ['Có hướng dẫn'], beginnerFriendly: true, lowCost: true, remote: false,
+    requirements: ['Sinh viên ngành Quản trị kinh doanh / Marketing', 'Viết tốt, thích chụp ảnh, quay video', 'Biết dùng mạng xã hội'],
+    ward: 'Phường Long Châu', stipend: 2000, deadline: '2027-02-15', company: { industry: 'HTX trái cây sấy, sản phẩm OCOP', size: '20–30 nhân sự', benefits: ['Có người hướng dẫn', 'Được làm portfolio thật'] },
+    skills: [['Viết nội dung', 'BASIC'], ['Quản lý mạng xã hội', 'LEARNING'], ['Thiết kế hình ảnh cơ bản', 'LEARNING']] },
   { title: 'Nhân viên kiểm nghiệm ca sáng', short: 'Nhân viên QC ca sáng', employer: 'Đơn vị minh họa H', province: 'Vĩnh Long', type: 'Việc làm', career: 'Chuyên viên kiểm nghiệm chất lượng (QC)', tags: ['Việc làm mới TN'], beginnerFriendly: true, lowCost: true, remote: false,
     requirements: ['Tốt nghiệp ngành Công nghệ thực phẩm', 'Biết quy trình lấy mẫu', 'Excel cơ bản'],
     ward: 'Phường Thanh Đức', stipend: 7500, deadline: '2027-02-01', company: { industry: 'Chế biến gạo xuất khẩu', size: '100–200 nhân sự', benefits: ['Bảo hiểm đầy đủ', 'Ăn ca'] },
@@ -380,6 +427,10 @@ const projects: Record<string, { title: string; level: string; weeks: number; sk
     { title: 'Ghi sổ thu chi 1 tháng cho hợp tác xã giả định', level: 'Vừa', weeks: 2, skills: ['Chứng từ kế toán', 'Excel'], output: 'Sổ Excel + báo cáo tháng' },
     { title: 'Nhập liệu chứng từ mẫu bằng phần mềm kế toán', level: 'Dễ', weeks: 1, skills: ['Phần mềm kế toán'], output: 'Ảnh chụp báo cáo xuất từ phần mềm' },
   ],
+  MK: [
+    { title: 'Làm fanpage giới thiệu nông sản của gia đình', level: 'Dễ', weeks: 2, skills: ['Viết nội dung', 'Quản lý mạng xã hội'], output: 'Fanpage 6 bài + ảnh chụp số liệu' },
+    { title: 'Kế hoạch nội dung 1 tháng cho sản phẩm OCOP', level: 'Vừa', weeks: 1, skills: ['Viết nội dung', 'Phân tích dữ liệu'], output: 'Bảng kế hoạch + 3 bài mẫu' },
+  ],
   IT: [
     { title: 'Trang web tra cứu giá nông sản', level: 'Vừa', weeks: 2, skills: ['JavaScript', 'React'], output: 'Mã nguồn GitHub + trang demo' },
     { title: 'Trang giới thiệu bản thân responsive', level: 'Dễ', weeks: 1, skills: ['HTML / CSS', 'Git / GitHub'], output: 'Liên kết GitHub Pages' },
@@ -396,6 +447,7 @@ const mentors = [
   { name: 'Cô Lan', role: 'Giảng viên bộ môn CNTP', bio: 'Hướng dẫn thực tập ngành Công nghệ thực phẩm', code: null, responseDays: 2 },
   { name: 'Chị Hạnh', role: 'R&D sản phẩm • Cựu SV CNTP', bio: 'Phát triển sản phẩm từ trái cây sấy', code: 'RD', responseDays: 3 },
   { name: 'Anh Phúc', role: 'Kế toán HTX • Cựu SV Kế toán', bio: 'Kế toán tổng hợp cho hợp tác xã nông nghiệp', code: 'KT', responseDays: 2 },
+  { name: 'Chị Thư', role: 'Marketing nội dung • Cựu SV QTKD', bio: 'Làm nội dung bán hàng online cho HTX trái cây sấy', code: 'MK', responseDays: 2 },
   { name: 'Chị Mai', role: 'Lập trình viên web', bio: 'Làm từ xa cho công ty phần mềm nông nghiệp', code: 'IT', responseDays: 3 },
 ];
 const answered = [
@@ -403,6 +455,7 @@ const answered = [
   { code: 'QC', mentor: 'Anh Tuấn', q: 'Làm QC có phải làm ca đêm không?', a: 'Tùy nhà máy. Nhà máy chạy 3 ca thì QC cũng chia ca, thường có phụ cấp ca đêm.', helpful: 15 },
   { code: 'RD', mentor: 'Chị Hạnh', q: 'Không giỏi nấu ăn có làm R&D được không?', a: 'Được. R&D cần thử nghiệm có kế hoạch và ghi chép kỹ hơn là khéo tay nấu nướng.', helpful: 9 },
   { code: 'KT', mentor: 'Anh Phúc', q: 'Kế toán thuế và kế toán nội bộ khác nhau thế nào?', a: 'Kế toán thuế lo hồ sơ khai thuế với cơ quan thuế; kế toán nội bộ theo dõi chi phí, công nợ phục vụ quản lý.', helpful: 18 },
+  { code: 'MK', mentor: 'Chị Thư', q: 'Chưa có dự án nổi bật thì xin thực tập marketing thế nào?', a: 'Tự làm một fanpage cho nông sản nhà mình hoặc của HTX trong 2–3 tuần, ghi lại số liệu tương tác – đó là portfolio thật để đi phỏng vấn.', helpful: 14 },
   { code: 'IT', mentor: 'Chị Mai', q: 'Cần bao nhiêu dự án để xin thực tập web?', a: 'Khoảng 2–3 dự án nhỏ hoàn chỉnh trên GitHub, có README rõ ràng là đủ để bắt đầu.', helpful: 12 },
 ];
 
@@ -417,6 +470,7 @@ const interview: { code: string | null; category: string; content: string; tip: 
   { code: 'RD', category: 'Chuyên môn', content: 'Bạn sẽ thử nghiệm một công thức mới như thế nào?', tip: 'Thay đổi từng biến, ghi nhật ký, đánh giá cảm quan và cải tiến.' },
   { code: 'SX', category: 'Tình huống', content: 'Dây chuyền chậm tiến độ, bạn xử lý ra sao?', tip: 'Tìm nguyên nhân, điều phối lại nhân sự, báo cáo kịp thời.' },
   { code: 'KT', category: 'Chuyên môn', content: 'Hãy định khoản một nghiệp vụ bán hàng thu tiền mặt.', tip: 'Nợ TK 111 / Có TK 511, kèm thuế GTGT đầu ra nếu có.' },
+  { code: 'MK', category: 'Chuyên môn', content: 'Bạn sẽ viết bài giới thiệu một sản phẩm nông sản như thế nào?', tip: 'Nêu khách hàng mục tiêu, lợi ích nổi bật, hình ảnh thật và lời kêu gọi mua hàng; đưa bài mẫu trong portfolio.' },
   { code: 'IT', category: 'Chuyên môn', content: 'Giải thích sự khác nhau giữa let, const và var.', tip: 'Nói về phạm vi khối, khả năng gán lại và hoisting.' },
   { code: 'NN', category: 'Tình huống', content: 'Nông dân không làm theo hướng dẫn kỹ thuật, bạn làm gì?', tip: 'Lắng nghe lý do, làm mẫu trên một thửa nhỏ, chia sẻ kết quả.' },
 ];
@@ -433,6 +487,7 @@ async function main() {
       subtitle: def.subtitle, highlight: def.highlight, tone: def.tone, nearHome: def.nearHome, majors: def.majors,
       tasks: def.tasks, traits: def.traits, compare: def.compare, roadmapTemplate: def.roadmap,
       salaryMin: extra.salary[0], salaryMax: extra.salary[1], salarySource: SALARY_SOURCE, stability: extra.stability, careerPath: extra.path, familyTags: extra.familyTags,
+      ...(def.tracks ? { tracks: def.tracks } : {}),
     };
     const legacy = def.legacyName ? await prisma.career.findUnique({ where: { name: def.legacyName } }) : null;
     const career = legacy
@@ -446,7 +501,7 @@ async function main() {
     }
     await prisma.careerResource.deleteMany({ where: { careerId: career.id } });
     await prisma.careerResource.create({ data: { careerId: career.id, type: 'video', title: def.video, subtitle: 'Video giới thiệu nghề • Nội dung minh họa' } });
-    for (const r of def.resources) await prisma.careerResource.create({ data: { careerId: career.id, type: 'course', title: r.title, subtitle: r.subtitle } });
+    for (const r of def.resources) await prisma.careerResource.create({ data: { careerId: career.id, type: 'course', title: r.title, subtitle: r.subtitle, url: r.url ?? null } });
   }
 
   // Bộ trắc nghiệm mới (15 câu, mỗi câu 4 lựa chọn A–D gắn với một xu hướng).

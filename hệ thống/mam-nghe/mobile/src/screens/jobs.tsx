@@ -41,6 +41,7 @@ export const JobCard = ({ j }: { j: Job }) => (
       <Pill>{j.match !== null ? `Phù hợp: ${j.match}%` : 'Chưa đánh giá'}</Pill>
       {!!j.beginnerFriendly && <Pill tone="white">Người mới</Pill>}
       {(j.tags ?? []).slice(0, 1).map(t => <Pill key={t} tone="white">{t}</Pill>)}
+      {!!j.isSample && <Pill tone="amber">Tin minh họa</Pill>}
       {!!j.saved && <Pill tone="amber">♥ Đã lưu</Pill>}
     </Row>
   </Card>
@@ -56,13 +57,15 @@ export function Jobs() {
   const [province, setProvince] = useState<string | null>(null);
   const [beginner, setBeginner] = useState(false);
   const [lowCost, setLowCost] = useState(costParam === '1');
+  const [remote, setRemote] = useState(false);
+  const [mentor, setMentor] = useState(false);
   const [pickProvince, setPickProvince] = useState(false);
   const [tick, setTick] = useState(0);
   useEffect(() => { if (costParam === '1') setLowCost(true); }, [costParam]);
   useEffect(() => { const t = setTimeout(() => setDebounced(q), 300); return () => clearTimeout(t); }, [q]);
   const home = overview.data?.profile?.priorityArea ?? overview.data?.profile?.province ?? '';
   const area = province ?? home;
-  const query = new URLSearchParams({ area: '1', ...(debounced ? { q: debounced } : {}), ...(area ? { province: area } : {}), ...(beginner ? { beginner: '1' } : {}), ...(lowCost ? { lowCost: '1' } : {}), ...(careerId ? { careerId } : {}) }).toString();
+  const query = new URLSearchParams({ area: '1', ...(debounced ? { q: debounced } : {}), ...(area ? { province: area } : {}), ...(beginner ? { beginner: '1' } : {}), ...(lowCost ? { lowCost: '1' } : {}), ...(remote ? { remote: '1' } : {}), ...(mentor ? { mentor: '1' } : {}), ...(careerId ? { careerId } : {}) }).toString();
   const [res, setRes] = useState<JobsResponse | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -75,7 +78,7 @@ export function Jobs() {
   }, [query, overview.loading, tick]);
   const wards = res?.area.wards ?? [];
   const areaLabel = wards.length ? `${wards[0].province} • ${wards.length === 1 ? wards[0].name.replace('Phường ', 'P. ') : `${wards.length} phường`}` : 'Chọn phường/xã';
-  const clear = () => { setProvince(''); setBeginner(false); setLowCost(false); setQ(''); if (careerId) router.setParams({ nghe: '' }); };
+  const clear = () => { setProvince(''); setBeginner(false); setLowCost(false); setRemote(false); setMentor(false); setQ(''); if (careerId) router.setParams({ nghe: '' }); };
 
   return (
     <Screen tab refreshing={refreshing} onRefresh={() => { setRefreshing(true); overview.refresh(); setTick(t => t + 1); }}>
@@ -86,6 +89,8 @@ export function Jobs() {
         {!wards.length && <Chip icon="map-outline" label={area || 'Mọi tỉnh'} on={!!area} onPress={() => setPickProvince(true)} />}
         <Chip label="Người mới" on={beginner} onPress={() => setBeginner(!beginner)} />
         <Chip label="Chi phí thấp" on={lowCost} onPress={() => setLowCost(!lowCost)} />
+        <Chip label="Từ xa" on={remote} onPress={() => setRemote(!remote)} />
+        <Chip label="Có hướng dẫn" on={mentor} onPress={() => setMentor(!mentor)} />
       </ChipScroll>
       {wards.length > 0 && <Muted style={{ fontSize: 13, marginTop: 8 }}>Trong bán kính {res?.area.radiusKm} km{res?.area.home ? ` • khoảng cách tính từ ${res.area.home}` : ''}</Muted>}
       {overview.data && overview.data.applications > 0 && <LinkCard href="/ung-tuyen" tone="mint" title={`Đơn đang theo dõi (${overview.data.applications})`} text="Xem trạng thái và cập nhật hồ sơ" />}
@@ -99,7 +104,7 @@ export function Jobs() {
         <Empty icon="briefcase-outline" title="Chưa có cơ hội phù hợp" text="Hãy mở rộng bán kính, chọn thêm phường/xã hoặc bỏ bớt bộ lọc."
           action={<View style={{ gap: 8 }}><Button kind="soft" href="/loc-khu-vuc">Mở rộng khu vực</Button><Button kind="ghost" onPress={clear}>Xóa bộ lọc</Button></View>} />
       )}
-      <Note tone="amber">Thông tin cơ hội cần kiểm chứng trước khi ứng tuyển.</Note>
+      <Note tone="amber">Tin minh họa • thông tin cơ hội cần kiểm chứng nguồn trước khi ứng tuyển.</Note>
       <Sheet visible={pickProvince} title="Tỉnh / thành phố" onClose={() => setPickProvince(false)}>
         <ScrollView style={{ maxHeight: 420 }}>
           {['', ...PROVINCES.filter(p => p !== 'Khác')].map(p => <Radio key={p || 'all'} label={p || 'Mọi tỉnh'} checked={area === p} onPress={() => { setProvince(p); setPickProvince(false); }} />)}
