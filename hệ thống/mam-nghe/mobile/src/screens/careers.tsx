@@ -10,7 +10,7 @@ import { api, errorText, send } from '@/lib/api';
 import { careerLabel, type Career, type Criterion, type Decision, type Overview, type RecommendationSet, type Resource } from '@/lib/domain';
 import { C, R, shadow } from '@/lib/theme';
 
-const CODE_ORDER = ['QC', 'RD', 'KT', 'MK', 'IT', 'SX', 'NN'];
+const CODE_ORDER = ['QC', 'RD', 'KT', 'IT', 'SX', 'NN'];
 /** "Hai hướng trong nghề: A và B" / "Ba hướng trong nghề: A, B và C". */
 const tracksTitle = (t: { name: string }[]) => `${['', 'Một', 'Hai', 'Ba', 'Bốn'][t.length] ?? 'Các'} hướng trong nghề: ${t.slice(0, -1).map(x => x.name).join(', ')}${t.length > 1 ? ' và ' : ''}${t[t.length - 1].name}`;
 const codeColors = (tone?: string | null) => (tone === 'amber' ? { bg: C.amberBg, fg: C.amber } : tone === 'blue' ? { bg: C.blueBg, fg: C.blue } : { bg: C.mint, fg: C.primary });
@@ -91,6 +91,7 @@ export function Explore() {
       {!careers.loading && !list.length && <Empty title="Không tìm thấy nghề phù hợp" text="Thử từ khóa khác hoặc bỏ bớt bộ lọc." />}
       {filter === 'near' && <LinkCard href="/nghe-gan-ban" tone="mint" title="Nghề đang tuyển gần bạn" text="Theo phường/xã bạn chọn, kèm khoảng cách" />}
       <LinkCard href="/goc-trai-nghiem" tone="mint" title="Góc trải nghiệm nghề" text="Xem một ngày làm việc và nguồn học kỹ năng" />
+      <LinkCard href="/hoi-nguoi-di-truoc" tone="mint" title="Chưa thấy nghề bạn quan tâm (VD: marketing)?" text="Hỏi cựu SV & giảng viên – câu trả lời giúp nhóm bổ sung thư viện nghề" />
     </Screen>
   );
 }
@@ -199,7 +200,7 @@ export function Compare() {
       {!!careers.error && <ErrorBox text={careers.error} />}
       {chosen.length > 0 && (
         <CompareTable
-          head={chosen.map(c => <Pressable key={c.id} onPress={() => go(`/nghe/${c.id}`)}><Pill>{c.code === 'SX' ? 'Sản xuất' : c.code === 'RD' ? 'R&D' : c.code === 'MK' ? 'Marketing' : c.code ?? careerLabel(c)}</Pill><Muted style={{ fontSize: 11.5, marginTop: 4 }} numberOfLines={2}>{careerLabel(c)}</Muted></Pressable>)}
+          head={chosen.map(c => <Pressable key={c.id} onPress={() => go(`/nghe/${c.id}`)}><Pill>{c.code === 'SX' ? 'Sản xuất' : c.code === 'RD' ? 'R&D' : c.code ?? careerLabel(c)}</Pill><Muted style={{ fontSize: 11.5, marginTop: 4 }} numberOfLines={2}>{careerLabel(c)}</Muted></Pressable>)}
           rows={rows.map(([label, get]) => ({ label, cells: chosen.map(get) }))} />
       )}
       {!!best && <Note>{`Gợi ý: ${careerLabel(best).toLowerCase()} ${score(best.id) !== undefined ? 'phù hợp lựa chọn của bạn nhất.' : 'là lựa chọn đáng tìm hiểu.'}`}</Note>}

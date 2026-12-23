@@ -7,7 +7,7 @@ import { api, errorText, send } from '../services/api';
 import { careerLabel, type Career, type Overview, type RecommendationSet, type Resource } from '../types/domain';
 
 /** Thứ tự hiển thị theo thiết kế màn 07. */
-const CODE_ORDER = ['QC', 'RD', 'KT', 'MK', 'IT', 'SX', 'NN'];
+const CODE_ORDER = ['QC', 'RD', 'KT', 'IT', 'SX', 'NN'];
 /** "Hai hướng trong nghề: A và B" / "Ba hướng trong nghề: A, B và C". */
 const tracksTitle = (t: { name: string }[]) => `${['', 'Một', 'Hai', 'Ba', 'Bốn'][t.length] ?? 'Các'} hướng trong nghề: ${t.slice(0, -1).map(x => x.name).join(', ')}${t.length > 1 ? ' và ' : ''}${t[t.length - 1].name}`;
 const toneOf = (c: Career) => (c.tone === 'amber' ? 'amber' : c.tone === 'blue' ? 'blue' : '');
@@ -52,6 +52,7 @@ export function Explore() {
       {!careers.loading && !list.length && <Empty title="Không tìm thấy nghề phù hợp" text="Thử từ khóa khác hoặc bỏ bớt bộ lọc." />}
       {filter === 'near' && <LinkCard to="/nghe-gan-ban" tone="mint" title="Nghề đang tuyển gần bạn" text="Theo phường/xã bạn chọn, kèm khoảng cách" />}
       <LinkCard to="/goc-trai-nghiem" tone="mint" title="Góc trải nghiệm nghề" text="Xem một ngày làm việc và nguồn học kỹ năng" />
+      <LinkCard to="/hoi-nguoi-di-truoc" tone="mint" title="Chưa thấy nghề bạn quan tâm (VD: marketing)?" text="Hỏi cựu SV & giảng viên – câu trả lời giúp nhóm bổ sung thư viện nghề" />
     </Screen>
   );
 }
@@ -170,7 +171,7 @@ export function Compare() {
       {careers.error && <ErrorBox text={careers.error} />}
       {chosen.length > 0 && (
         <table className="compare">
-          <thead><tr><th>Tiêu chí</th>{chosen.map(c => <th key={c.id}><Link to={`/nghe/${c.id}`} className="pill mint">{c.code === 'SX' ? 'Sản xuất' : c.code === 'RD' ? 'R&D' : c.code === 'MK' ? 'Marketing' : c.code}</Link></th>)}</tr></thead>
+          <thead><tr><th>Tiêu chí</th>{chosen.map(c => <th key={c.id}><Link to={`/nghe/${c.id}`} className="pill mint">{c.code === 'SX' ? 'Sản xuất' : c.code === 'RD' ? 'R&D' : c.code}</Link></th>)}</tr></thead>
           <tbody>{rows.map(([label, get]) => <tr key={label}><td>{label}</td>{chosen.map(c => <td key={c.id}>{get(c)}</td>)}</tr>)}</tbody>
         </table>
       )}

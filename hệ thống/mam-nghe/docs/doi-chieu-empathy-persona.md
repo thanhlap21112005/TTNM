@@ -1,6 +1,7 @@
 # Đối chiếu Empathy Map & Persona ↔ Figma ↔ Hệ thống
 
 Nguồn: `BAO_CAO_HCI_Nhom04_MamNghe_raSoat.docx` (Bảng 3.2–3.9) và `Bao_cao_HCI.docx` (Empathy maps SV01–SV05, 3 ảnh Persona).
+Phạm vi: giữ nguyên 6 nghề như báo cáo; chỉ thay đổi tính năng.
 Ký hiệu: ✅ đã đáp ứng • 🟡 đáp ứng một phần • ❌ chưa có. "MH" = khung Figma (phiên bản 2–3).
 Ghi chú: nội dung MH23–MH38 đối chiếu theo tên khung và Bảng 3.21, chưa đọc từng chữ trên Figma (giới hạn lượt gọi Figma).
 
@@ -44,8 +45,8 @@ Ghi chú: nội dung MH23–MH38 đối chiếu theo tên khung và Bảng 3.21,
 ### SV03 – Phạm Gia Hân (QTKD, năm 4)
 | Ô | Câu chữ | Figma | Hệ thống | |
 |---|---|---|---|---|
-| Nói | Ba mẹ thích văn phòng, em muốn thử **marketing** | MH37, MH38 | MH37/38 + nghề Marketing để so sánh với "Văn phòng ổn định" | 🟡 |
-| Nói (bản cũ) | Muốn thử marketing nội dung | **Chưa có** | Nghề "Chuyên viên marketing nội dung" (+ ngành QTKD trong hồ sơ, tin, dự án, người đi trước) | 🟡 |
+| Nói | Ba mẹ thích văn phòng, em muốn thử **marketing** | MH37, MH38 | MH37/38 (bạn thích – gia đình muốn); thư viện chưa có nghề marketing | 🟡 |
+| Nói (bản cũ) | Muốn thử marketing nội dung | **Chưa có** | Giữ 6 nghề: hồ sơ có ngành QTKD; Khám phá nghề có thẻ "Chưa thấy nghề bạn quan tâm (VD: marketing)? Hỏi người đi trước" | 🟡 |
 | Nói | Checklist theo tuần, nội dung ngắn | MH13 | Lộ trình theo tuần | ✅ |
 | Nghĩ | Còn thiếu kỹ năng gì so với tin tuyển dụng? | MH15, MH35 | Đối chiếu kỹ năng với tin | ✅ |
 | Nghĩ | Tốt nghiệp phải có thu nhập ngay | MH14 | Lọc Người mới | ✅ |
@@ -80,7 +81,7 @@ Ghi chú: nội dung MH23–MH38 đối chiếu theo tên khung và Bảng 3.21,
 | Cảm thấy | Lo phỏng vấn | MH29 | ✅ | ✅ |
 | Điểm đau | Không có công cụ đo khoảng cách kỹ năng | MH12, MH35 | ✅ | ✅ |
 | Điểm đau | Không ai góp ý CV | MH16 "Góp ý cho CV" | ✅ | ✅ |
-| Nói (bản cũ) | **Liên kết nguồn học đáng tin** | MH18 nguồn học | 7 nguồn có liên kết chính thống (Microsoft, MDN, GitHub Docs, Google, Meta); 4 nguồn chưa có link kiểm chứng | 🟡 |
+| Nói (bản cũ) | **Liên kết nguồn học đáng tin** | MH18 nguồn học | 5 nguồn có liên kết chính thống (Microsoft, MDN, GitHub Docs); các nguồn còn lại chưa có link kiểm chứng | 🟡 |
 
 ## 2. Persona
 
