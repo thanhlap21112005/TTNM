@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { BriefcaseBusiness, ChevronDown, ChevronRight, Heart, MapPin, Search, Wallet } from 'lucide-react';
+import { BriefcaseBusiness, ChevronDown, ChevronRight, FileText, Heart, MapPin, Search, Wallet } from 'lucide-react';
 import { Button, CheckDot, Empty, ErrorBox, LinkCard, Loading, Note, Pill, Screen, Segmented, Toast, TopBar, useToast } from '../components/ui';
 import { useApi } from '../hooks/useApi';
 import { api, errorText, send } from '../services/api';
-import { formatDate, million, PROVINCES, rangeM, STATUS_CHOICES, STATUS_FLOW, STATUS_LABEL, type Application, type AppStatus, type CostRange, type Job, type Overview, type Ward } from '../types/domain';
+import { formatDate, million, PROVINCES, rangeM, STATUS_CHOICES, STATUS_FLOW, STATUS_LABEL, type Application, type AppStatus, type CostRange, type Job, type Overview, type Resume, type Ward } from '../types/domain';
 
 const shortTitle = (j: Job) => j.title.replace('Thực tập kiểm nghiệm chất lượng thực phẩm', 'Thực tập QC thực phẩm');
 const place = (j: Job) => (j.remote ? 'Làm từ xa' : j.ward ? `${j.ward.name}, ${j.province}` : j.province);
@@ -355,6 +355,7 @@ export function Saved() {
   const careers = useApi<SavedCareer[]>('/me/saved-careers');
   const jobs = useApi<Job[]>('/jobs/saved');
   const apps = useApi<Application[]>('/applications');
+  const resumes = useApi<Resume[]>('/resumes');
   const toast = useToast();
   const [pick, setPick] = useState<number[]>([]);
   const list = jobs.data ?? [];
@@ -376,7 +377,7 @@ export function Saved() {
   ];
   return (
     <Screen>
-      <TopBar title="Đã lưu" subtitle="Nghề và cơ hội bạn quan tâm, xem lại bất cứ lúc nào" back />
+      <TopBar title="Đã lưu" subtitle="Nghề, cơ hội và CV bạn quan tâm, xem lại bất cứ lúc nào" back />
       <h3 className="section" style={{ marginTop: 4 }}>Nghề đã lưu ({careers.data?.length ?? 0})</h3>
       {careers.loading && <Loading />}
       {careers.data?.length === 0 && <p className="muted small">Chưa lưu nghề nào. <Link to="/kham-pha">Khám phá nghề</Link></p>}
@@ -389,6 +390,7 @@ export function Saved() {
           <ChevronRight color="var(--primary)" />
         </div>
       ))}
+      {(careers.data?.length ?? 0) >= 2 && <p className="small" style={{ marginTop: 2 }}><Link to="/so-sanh-muc-tieu">So sánh các nghề mục tiêu ›</Link></p>}
       <h3 className="section">Cơ hội đã lưu • so sánh nhanh</h3>
       {jobs.loading && <Loading />}
       {jobs.error && <ErrorBox text={jobs.error} />}
@@ -406,6 +408,23 @@ export function Saved() {
         </table>
       )}
       {chosen.length > 0 && <p className="small source">Thông tin chuẩn hóa từ tin tuyển dụng • dữ liệu minh họa. <button className="link-btn small" style={{ minHeight: 0, padding: 0 }} onClick={() => unsaveJob(chosen[chosen.length - 1].id)}>Bỏ lưu tin {'AB'[chosen.length - 1]}</button></p>}
+      <div className="row between" style={{ marginTop: 20 }}>
+        <h3 className="section" style={{ margin: 0 }}>CV đã lưu ({resumes.data?.length ?? 0})</h3>
+        {(resumes.data?.length ?? 0) > 0 && <Link to="/cv-da-luu" className="link-btn small">Quản lý CV ›</Link>}
+      </div>
+      {resumes.loading && <Loading />}
+      {resumes.error && <ErrorBox text={resumes.error} />}
+      {resumes.data?.length === 0 && !resumes.loading && <Empty icon={<FileText />} title="Chưa có CV đã lưu" text="Hoàn thiện CV rồi bấm “Lưu CV” ở màn bản nháp để lưu phiên bản dùng khi ứng tuyển." action={<Button to="/cv">Chuẩn bị CV</Button>} />}
+      {resumes.data?.map(v => (
+        <Link key={v.id} to={`/cv-da-luu?ban=${v.id}`} className="pref-row" style={{ textDecoration: 'none', color: 'inherit' }}>
+          <span className="doc">PDF</span>
+          <span style={{ flex: 1 }}>
+            <b>{v.title ?? 'CV chưa đặt tên'}</b>
+            <small>{v.isDefault ? 'Mặc định • ' : ''}{v.updatedAt ? `Cập nhật ${formatDate(v.updatedAt)} • ` : ''}{v.skills.length} kỹ năng • {v.projects.length} dự án{(v.usedCount ?? 0) > 0 ? ` • đã dùng nộp ${v.usedCount} lần` : ''}</small>
+          </span>
+          <ChevronRight color="var(--primary)" />
+        </Link>
+      ))}
       <div className="actions">
         <Button kind="outline" to="/ung-tuyen">Xem đơn ứng tuyển ({apps.data?.length ?? 0})</Button>
         {chosen[0] && <Button onClick={() => prepare(chosen[0])} arrow>Chuẩn bị ứng tuyển Tin A</Button>}

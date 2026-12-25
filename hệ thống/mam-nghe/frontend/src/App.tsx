@@ -4,7 +4,7 @@ import { session } from './services/api';
 import { FamilySetup, ForgotPassword, Login, ProfileSetup, Register, Welcome } from './pages/Onboarding';
 import { Home } from './pages/Home';
 import { AssessmentPage, Results } from './pages/Discovery';
-import { CareerDetail, Compare, Experience, Explore, TargetCareer, VideoPage } from './pages/Careers';
+import { CareerDetail, Compare, CompareTargets, Experience, Explore, TargetCareer, VideoPage } from './pages/Careers';
 import { Projects, RoadmapPage, SkillAssessment, SkillGaps, SkillResult } from './pages/Skills';
 import { AreaFilter, ApplicationStatusPage, Applications, JobDetail, Jobs, LivingCost, NearbyCareers, Saved } from './pages/Jobs';
 import { ResumeDraft, ResumePage, SavedResumes } from './pages/Resume';
@@ -29,6 +29,7 @@ const routes: [string, ReactNode][] = [
   ['/nghe/:id', <CareerDetail />],                // 08
   ['/so-sanh', <Compare />],                      // 09
   ['/nghe-muc-tieu', <TargetCareer />],           // 10
+  ['/so-sanh-muc-tieu', <CompareTargets />],      // so sánh nghề mục tiêu
   ['/danh-gia-ky-nang', <SkillAssessment />],     // 11
   ['/ket-qua-ky-nang', <SkillResult />],          // 12
   ['/lo-trinh', <RoadmapPage />],                 // 13, 22

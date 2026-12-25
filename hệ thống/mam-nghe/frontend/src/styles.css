@@ -335,7 +335,8 @@ a.hero h2 { margin-right: 70px; }
 .action-tile.danger { color: var(--danger); border-color: #F0B9B5; background: #FDECEA; }
 .cv-card { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; cursor: pointer; }
 .cv-card.selected { border-color: var(--primary); background: var(--mint-2); }
-.cv-card .doc { width: 42px; height: 48px; display: grid; place-items: center; border-radius: 8px; background: #FDECEA; color: var(--danger); font-size: 11px; font-weight: 800; }
+.cv-card .doc, .pref-row .doc { width: 42px; height: 48px; display: grid; place-items: center; border-radius: 8px; background: #FDECEA; color: var(--danger); font-size: 11px; font-weight: 800; flex: none; }
+.pref-row .doc { margin-right: 12px; }
 
 .email { padding: 18px; border-radius: 18px; background: #fff; box-shadow: var(--shadow); }
 .email > p { line-height: 1.55; }

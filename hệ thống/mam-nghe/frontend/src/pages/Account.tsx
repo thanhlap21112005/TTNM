@@ -54,7 +54,7 @@ export function Profile() {
 
       <h3 className="section">Hành trình của tôi</h3>
       {row('/lo-trinh', data.roadmapProgress !== null ? `${data.roadmapProgress}% hoàn thành` : 'Chưa tạo', 'Lộ trình của tôi')}
-      {row('/da-luu', `${data.saved.careers} nghề • ${data.saved.jobs} cơ hội • ${data.applications} đơn đang theo dõi`, 'Đã lưu & ứng tuyển')}
+      {row('/da-luu', `${data.saved.careers} nghề • ${data.saved.jobs} cơ hội • ${data.resumeVersions ?? 0} CV • ${data.applications} đơn đang theo dõi`, 'Đã lưu & ứng tuyển')}
       {row('/cv-da-luu', data.resumeVersions ? `${data.resumeVersions} phiên bản đã lưu` : data.hasResume ? 'Có bản nháp, chưa lưu phiên bản' : 'Chưa chuẩn bị', 'CV của tôi')}
       {row('/ky-nang-con-thieu', 'Theo từng nghề bạn quan tâm', 'Kỹ năng còn thiếu')}
       {row('/hoi-nguoi-di-truoc', 'Cựu SV & giảng viên trả lời', 'Hỏi người đi trước')}

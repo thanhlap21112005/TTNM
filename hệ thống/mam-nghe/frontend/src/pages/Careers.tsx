@@ -186,6 +186,81 @@ export function Compare() {
   );
 }
 
+/* So sánh các nghề mục tiêu (nghề đã lưu) để chọn hướng theo đuổi */
+type SavedTarget = { id: number; name: string; shortName?: string | null; code?: string | null; label: string; isTarget: boolean; progress: number | null };
+export function CompareTargets() {
+  const go = useNavigate();
+  const toast = useToast();
+  const saved = useApi<SavedTarget[]>('/me/saved-careers');
+  const careers = useApi<Career[]>('/careers');
+  const [busy, setBusy] = useState<number | null>(null);
+  const [pick, setPick] = useState<number[]>([]);
+  const list = saved.data ?? [];
+  const detail = (id: number) => (careers.data ?? []).find(c => c.id === id);
+  // Mặc định so sánh nghề mục tiêu hiện tại + các nghề đã lưu gần nhất (tối đa 3 cột).
+  const defaults = [...list].sort((a, b) => Number(b.isTarget) - Number(a.isTarget)).slice(0, 3).map(s => s.id);
+  const ids = (pick.length ? pick : defaults).slice(0, 3);
+  const chosen = ids.map(i => list.find(s => s.id === i)).filter((s): s is SavedTarget => !!s);
+  const toggle = (id: number) => setPick(p => { const base = p.length ? p : defaults; return base.includes(id) ? base.filter(x => x !== id) : base.length < 3 ? [...base, id] : base; });
+  const setTarget = async (s: SavedTarget) => {
+    setBusy(s.id);
+    try { await api(`/careers/${s.id}/target`, send('PUT')); toast.show(`Đã đặt “${s.label}” làm nghề mục tiêu.`); saved.reload(); }
+    catch (e) { toast.show(errorText(e)); } finally { setBusy(null); }
+  };
+  const rows: [string, (s: SavedTarget) => string][] = [
+    ['Nhiệm vụ chính', s => detail(s.id)?.compare?.task ?? detail(s.id)?.subtitle ?? '—'],
+    ['Gắn nông sản', s => detail(s.id)?.compare?.agri ?? detail(s.id)?.agricultureRelation ?? '—'],
+    ['Cần kỹ năng', s => detail(s.id)?.compare?.skill ?? '—'],
+    ['Môi trường', s => detail(s.id)?.compare?.env ?? detail(s.id)?.workEnvironment ?? '—'],
+    ['Thu nhập*', s => { const c = detail(s.id); return c?.salaryMin ? `${c.salaryMin}–${c.salaryMax} tr` : '—'; }],
+    ['Mức ổn định', s => detail(s.id)?.stability ?? '—'],
+    ['Tiến độ lộ trình', s => (s.progress !== null ? `${s.progress}%` : 'Chưa lập')],
+  ];
+  const colLabel = (s: SavedTarget) => (s.code === 'SX' ? 'Sản xuất' : s.code === 'RD' ? 'R&D' : s.code || careerLabel(s));
+  return (
+    <Screen>
+      <TopBar title="So sánh nghề mục tiêu" subtitle="Đối chiếu các nghề bạn đã lưu để chọn hướng theo đuổi" back="/nghe-muc-tieu" />
+      {(saved.loading || careers.loading) && <Loading />}
+      {saved.error && <ErrorBox text={saved.error} onRetry={saved.reload} />}
+      {!saved.loading && list.length < 2 && (
+        <Empty icon={<Target />} title="Cần ít nhất 2 nghề đã lưu" text="Hãy lưu thêm nghề bạn đang cân nhắc để so sánh và chọn nghề mục tiêu phù hợp nhất." action={<Button to="/kham-pha">Khám phá nghề</Button>} />
+      )}
+      {list.length >= 2 && (
+        <>
+          <Pill>{chosen.length} NGHỀ ĐANG SO SÁNH</Pill>
+          {chosen.length > 0 && (
+            <table className="compare">
+              <thead><tr><th>Tiêu chí</th>{chosen.map(s => (
+                <th key={s.id}><Link to={s.isTarget ? '/nghe-muc-tieu' : `/nghe/${s.id}`} className={`pill ${s.isTarget ? 'dark' : 'mint'}`}>{s.isTarget ? '★ ' : ''}{colLabel(s)}</Link></th>
+              ))}</tr></thead>
+              <tbody>{rows.map(([label, get]) => <tr key={label}><td>{label}</td>{chosen.map(s => <td key={s.id}>{get(s)}</td>)}</tr>)}</tbody>
+              <tfoot><tr><td></td>{chosen.map(s => (
+                <td key={s.id}>{s.isTarget
+                  ? <span className="pill mint" style={{ display: 'inline-block' }}>Mục tiêu hiện tại</span>
+                  : <button className="link-btn small" style={{ padding: 0, minHeight: 0 }} disabled={busy === s.id} onClick={() => setTarget(s)}>{busy === s.id ? 'Đang đặt…' : 'Đặt làm mục tiêu'}</button>}</td>
+              ))}</tr></tfoot>
+            </table>
+          )}
+          <p className="small source">*Thu nhập khởi điểm tham khảo (triệu đồng/tháng) • số liệu minh họa, cần nguồn kiểm chứng.</p>
+          <LinkCard to={`/chon-nghe?ids=${ids.join(',')}`} tone="mint" title="So sánh theo ưu tiên & mong muốn gia đình" text="Đặt mức ưu tiên cho từng tiêu chí để ra điểm phù hợp" />
+          {list.length > chosen.length && (
+            <>
+              <h3 className="section">Chọn nghề để so sánh (tối đa 3)</h3>
+              <div className="chips" style={{ marginTop: 0 }}>
+                {list.map(s => <button key={s.id} className={`chip ${ids.includes(s.id) ? 'on' : ''}`} aria-pressed={ids.includes(s.id)} onClick={() => toggle(s.id)}>{ids.includes(s.id) && <Check size={14} />}{careerLabel(s)}</button>)}
+              </div>
+            </>
+          )}
+          <div className="actions">
+            <Button kind="ghost" onClick={() => go('/nghe-muc-tieu')}>Về nghề mục tiêu</Button>
+          </div>
+        </>
+      )}
+      <Toast text={toast.text} />
+    </Screen>
+  );
+}
+
 /* Màn 10 – Nghề mục tiêu của tôi */
 export function TargetCareer() {
   const { data, loading, error } = useApi<Overview>('/me/overview');
@@ -222,6 +297,7 @@ export function TargetCareer() {
           <div><h3>{i.title}</h3><p className="muted small">{i.text}</p></div>
         </Link>
       ))}
+      <LinkCard to="/so-sanh-muc-tieu" title="So sánh các nghề mục tiêu" text="Đối chiếu nghề đã lưu để chọn hướng theo đuổi" />
       <LinkCard to="/ky-nang-con-thieu" tone="mint" title="Kỹ năng còn thiếu của từng nghề" text="Đối chiếu với các nghề bạn đã lưu" />
       <div className="actions">
         <Button to={nextItem.to} arrow>{nextItem.title} ngay</Button>

@@ -175,6 +175,7 @@ export function SavedResumes() {
   const go = useNavigate();
   const [params] = useSearchParams();
   const fresh = Number(params.get('moi')) || null;
+  const openId = Number(params.get('ban')) || null;
   const jobId = Number(params.get('co-hoi')) || null;
   const { data, loading, error, reload } = useApi<Resume[]>('/resumes');
   const apps = useApi<Application[]>('/applications');
@@ -186,7 +187,7 @@ export function SavedResumes() {
   if (loading) return <Screen><TopBar title="CV đã lưu" back /><Loading /></Screen>;
   if (error) return <Screen><TopBar title="CV đã lưu" back /><ErrorBox text={error} onRetry={reload} /></Screen>;
   const list = data ?? [];
-  const current = list.find(v => v.id === (selected ?? fresh)) ?? list.find(v => v.isDefault) ?? list[0];
+  const current = list.find(v => v.id === (selected ?? fresh ?? openId)) ?? list.find(v => v.isDefault) ?? list[0];
   const freshItem = list.find(v => v.id === fresh);
   const pending = (apps.data ?? []).filter(a => ['SAVED', 'PREPARING'].includes(a.status));
   const app = pending.find(a => a.jobId === jobId) ?? pending[0];

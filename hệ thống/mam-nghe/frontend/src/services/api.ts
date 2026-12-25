@@ -1,4 +1,6 @@
-const base = import.meta.env.VITE_API_URL ?? 'http://localhost:4000/api/v1';
+// Khi không đặt VITE_API_URL, gọi API theo đúng host đang mở trang
+// (localhost khi ở máy chủ, IP LAN khi mở từ điện thoại cùng WiFi).
+const base = import.meta.env.VITE_API_URL ?? `http://${location.hostname}:4000/api/v1`;
 const TOKEN_KEY = 'mn_token';
 
 export class ApiError extends Error {

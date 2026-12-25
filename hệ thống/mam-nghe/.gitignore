@@ -5,3 +5,4 @@ dist/
 coverage/
 frontend/.env.local
 backend/.env
+*.local.md
