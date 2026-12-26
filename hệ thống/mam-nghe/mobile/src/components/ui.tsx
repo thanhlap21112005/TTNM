@@ -1,12 +1,13 @@
 import { Children, useCallback, useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import {
-  ActivityIndicator, Animated, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView,
+  ActivityIndicator, Animated, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, RefreshControl, ScrollView,
   StyleSheet, Switch, Text, TextInput, View, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { C, R, shadow, TOUCH } from '@/lib/theme';
+import { COURSE_LINK_LABEL, feeText, type CostEstimate, type Course } from '@/lib/domain';
 
 const WEB = Platform.OS === 'web';
 export type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -26,9 +27,12 @@ export const T = ({ children, style, numberOfLines }: TP) => <Text style={[s.tex
 export const Muted = ({ children, style, numberOfLines }: TP) => <Text style={[s.text, s.muted, style]} numberOfLines={numberOfLines}>{children}</Text>;
 export const B = ({ children, style }: TP) => <Text style={[s.text, s.bold, style]}>{children}</Text>;
 export const H2 = ({ children, style }: TP) => <Text style={[s.text, s.h2, style]} accessibilityRole="header">{children}</Text>;
-export const Section = ({ children, right }: { children: ReactNode; right?: ReactNode }) => (
+export const Section = ({ children, right, icon }: { children: ReactNode; right?: ReactNode; icon?: IconName }) => (
   <View style={[s.between, { marginTop: 26, marginBottom: 12 }]}>
-    <Text style={[s.text, s.section]} accessibilityRole="header">{children}</Text>{right}
+    <View style={[s.row, { flex: 1, gap: 8 }]}>
+      {!!icon && <Ionicons name={icon} size={20} color={C.primary} />}
+      <Text style={[s.text, s.section, { flexShrink: 1 }]} accessibilityRole="header">{children}</Text>
+    </View>{right}
   </View>
 );
 export const Hint = ({ children, style }: TP) => <Text style={[s.text, s.hint, style]}>{children}</Text>;
@@ -490,3 +494,53 @@ const s = StyleSheet.create({
   tickDot: { width: 22, height: 22, borderRadius: 11, backgroundColor: C.mint, alignItems: 'center', justifyContent: 'center', marginTop: 0 },
 });
 export const styles = s;
+
+/* ---------- Khóa học gợi ý & chi phí ---------- */
+/** Danh sách khóa học cho một kỹ năng: nhãn Miễn phí / Mất phí + học phí tham khảo. */
+export function CourseList({ courses }: { courses: Course[] }) {
+  if (!courses.length) return null;
+  return (
+    <View style={{ gap: 8, marginTop: 10 }}>
+      {courses.map(c => (
+        <Pressable key={c.title} accessibilityRole="link" accessibilityLabel={`${c.title} – ${c.free ? 'miễn phí' : 'mất phí'}: ${COURSE_LINK_LABEL[c.linkKind].replace(/[↗›]/g, '').trim()}`}
+          onPress={() => (c.linkKind === 'internal' ? go(c.url) : Linking.openURL(c.url))}
+          style={({ pressed }) => [cs.course, pressed && s.pressed]}>
+          <View style={[cs.tag, c.free ? cs.tagFree : cs.tagPaid]}><Text style={[cs.tagText, { color: c.free ? C.white : C.amber }]}>{c.free ? 'MIỄN PHÍ' : 'MẤT PHÍ'}</Text></View>
+          <View style={{ flex: 1 }}>
+            <Text style={[s.text, s.bold, { fontSize: 14 }]}>{c.title}</Text>
+            <Text style={[s.text, s.muted, { fontSize: 12.5 }]}>{c.provider} • {c.format} • {c.duration}</Text>
+            {!!c.note && <Text style={[s.text, s.muted, { fontSize: 12.5 }]}>{c.note}</Text>}
+            <Text style={[s.text, s.bold, { fontSize: 12.5, color: C.primary, marginTop: 6 }]}>{COURSE_LINK_LABEL[c.linkKind]}</Text>
+          </View>
+          <Text style={[s.text, s.bold, { fontSize: 13, color: c.free ? C.primary : C.amber }]}>{c.free ? '0 đ' : `~${feeText(c.feeMin, c.feeMax)}`}</Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+/** Tổng chi phí ước tính để bù các kỹ năng còn thiếu. */
+export function CostSummary({ cost }: { cost?: CostEstimate }) {
+  if (!cost || !cost.skills) return null;
+  return (
+    <View style={cs.summary}>
+      <View style={cs.sumIcon}><Ionicons name="wallet-outline" size={20} color={C.amber} /></View>
+      <View style={{ flex: 1, gap: 3 }}>
+        <Text style={[s.text, s.bold, { fontSize: 15 }]}>Chi phí ước tính để bù {cost.skills} kỹ năng</Text>
+        <Text style={[s.text, { fontSize: 13.5 }]}><Text style={{ color: C.primary }}>● </Text>Tiết kiệm nhất: <Text style={s.bold}>{cost.min ? `~${feeText(cost.min)}` : '0 đ'}</Text>{cost.freeSkills ? ` • ${cost.freeSkills}/${cost.skills} kỹ năng có khóa miễn phí` : ''}</Text>
+        {cost.max > cost.min && <Text style={[s.text, { fontSize: 13.5 }]}><Text style={{ color: C.amber }}>● </Text>Nếu chọn khóa mất phí: <Text style={s.bold}>tối đa ~{feeText(cost.max)}</Text></Text>}
+        <Text style={[s.text, s.muted, { fontSize: 12 }]}>Học phí tham khảo • kiểm tra lại trên trang khóa học trước khi đăng ký.</Text>
+      </View>
+    </View>
+  );
+}
+
+const cs = StyleSheet.create({
+  course: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, padding: 10, borderRadius: R.md, backgroundColor: C.mint2 },
+  tag: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3, marginTop: 1 },
+  tagFree: { backgroundColor: C.primary },
+  tagPaid: { backgroundColor: C.amberBg, borderWidth: 1, borderColor: '#F0D2A6' },
+  tagText: { fontSize: 10.5, fontWeight: '800' },
+  summary: { flexDirection: 'row', gap: 12, alignItems: 'flex-start', marginTop: 12, marginBottom: 12, padding: 14, borderRadius: R.md, backgroundColor: C.white, borderWidth: 1, borderStyle: 'dashed', borderColor: '#CFE3D8' },
+  sumIcon: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: C.amberBg },
+});

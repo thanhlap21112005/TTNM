@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Check, ChevronLeft, ChevronRight, Circle, Diamond, Home, Rows3, Star, X } from 'lucide-react';
+import { ArrowRight, Check, ChevronLeft, ChevronRight, Circle, Diamond, ExternalLink, GraduationCap, Home, Rows3, Star, Wallet, X } from 'lucide-react';
+import { COURSE_LINK_LABEL, feeText, type CostEstimate, type Course } from '../types/domain';
 
 export type Tab = 'home' | 'explore' | 'jobs' | 'me';
 const tabs: { key: Tab; to: string; label: string; Icon: typeof Home }[] = [
@@ -145,3 +146,46 @@ export function Segmented<T extends string>({ options, value, onChange }: { opti
 export const LinkCard = ({ to, title, text, tone = 'white' }: { to: string; title: string; text?: string; tone?: 'white' | 'mint' | 'dark' | 'amber' }) => (
   <Link to={to} className={`link-card ${tone}`}><span><b>{title}</b>{text && <small>{text}</small>}</span><ChevronRight size={20} /></Link>
 );
+
+/** Danh sách khóa học gợi ý cho một kỹ năng: nhãn Miễn phí / Mất phí + học phí tham khảo. */
+export function CourseList({ courses }: { courses: Course[] }) {
+  if (!courses.length) return null;
+  return (
+    <ul className="courses">
+      {courses.map(c => {
+        const body = <>
+          <span className={`course-tag ${c.free ? 'free' : 'paid'}`}>{c.free ? 'Miễn phí' : 'Mất phí'}</span>
+          <span className="course-main">
+            <b>{c.title}{c.linkKind !== 'internal' && <ExternalLink size={12} style={{ marginLeft: 4, verticalAlign: -1 }} />}</b>
+            <small>{c.provider} • {c.format} • {c.duration}</small>
+            {c.note && <small>{c.note}</small>}
+            <span className="course-go">{COURSE_LINK_LABEL[c.linkKind]}</span>
+          </span>
+          <span className={`course-fee ${c.free ? 'free' : ''}`}>{c.free ? '0 đ' : `~${feeText(c.feeMin, c.feeMax)}`}</span>
+        </>;
+        const label = `${c.title} – ${c.free ? 'miễn phí' : 'mất phí'}: ${COURSE_LINK_LABEL[c.linkKind].replace(/[↗›]/g, '').trim()}`;
+        return <li key={c.title}>{c.linkKind === 'internal'
+          ? <Link className="course" to={c.url} aria-label={label}>{body}</Link>
+          : <a className="course" href={c.url} target="_blank" rel="noopener noreferrer" aria-label={label}>{body}</a>}</li>;
+      })}
+    </ul>
+  );
+}
+
+/** Tổng chi phí ước tính để bù các kỹ năng còn thiếu. */
+export function CostSummary({ cost }: { cost?: CostEstimate }) {
+  if (!cost || !cost.skills) return null;
+  return (
+    <div className="cost-summary">
+      <span className="cost-icon"><Wallet size={20} /></span>
+      <div>
+        <b>Chi phí ước tính để bù {cost.skills} kỹ năng</b>
+        <div className="cost-lines">
+          <span><i className="dot free" />Tiết kiệm nhất: <b>{cost.min ? `~${feeText(cost.min)}` : '0 đ'}</b>{cost.freeSkills ? ` • ${cost.freeSkills}/${cost.skills} kỹ năng có khóa miễn phí` : ''}</span>
+          {cost.max > cost.min && <span><i className="dot paid" />Nếu chọn khóa mất phí: <b>tối đa ~{feeText(cost.max)}</b></span>}
+        </div>
+        <small><GraduationCap size={12} style={{ verticalAlign: -2 }} /> Học phí tham khảo • kiểm tra lại trên trang khóa học trước khi đăng ký.</small>
+      </div>
+    </div>
+  );
+}

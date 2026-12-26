@@ -6,6 +6,7 @@ import { prisma } from '../config/prisma.js';
 import { authenticate, permit } from '../middleware/auth.js';
 import type { AuthRequest } from '../types.js';
 import { LEVEL_POINTS, skillFit, type Level } from '../services/recommendation.js';
+import { costEstimate, coursesFor } from '../services/courses.js';
 import { asArray, computeRecommendations, latestCompletedAttempt, latestRecommendations, loadCareers, studentSkills, toInput } from '../services/student.js';
 
 const router = Router();
@@ -132,9 +133,9 @@ async function skillReport(userId: number, careerId: number) {
   const score = skillFit(toInput(career), levels);
   const items = career.skills.map(s => {
     const level = levels[s.skillId] as Level | undefined;
-    return { skillId: s.skillId, name: s.skill.name, level: level ?? null, points: level ? LEVEL_POINTS[level] : 0, focusTitle: s.focusTitle ?? s.skill.name, focusHint: level === 'KNOWN' ? 'Đã tương đối tốt' : s.focusHint ?? '' };
+    return { skillId: s.skillId, name: s.skill.name, level: level ?? null, points: level ? LEVEL_POINTS[level] : 0, focusTitle: s.focusTitle ?? s.skill.name, focusHint: level === 'KNOWN' ? 'Đã tương đối tốt' : s.focusHint ?? '', courses: level === 'KNOWN' ? [] : coursesFor(s.skill.name) };
   }).sort((a, b) => a.points - b.points);
-  return { careerId, careerName: career.name, score, items };
+  return { careerId, careerName: career.name, score, items, cost: costEstimate(items.filter(i => i.level !== 'KNOWN').map(i => i.name)) };
 }
 router.post('/skill-assessments', authenticate, async (req: AuthRequest, res, next) => {
   try {

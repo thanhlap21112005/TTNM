@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Linking, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
 import {
-  B, back, Between, Button, Card, CheckDot, Chip, ChipScroll, CompareTable, Empty, ErrorBox, FooterRow, go, Hero, HeroText, Hint, Icon,
+  B, back, Between, Button, Card, CheckDot, Chip, ChipScroll, CompareTable, CostSummary, CourseList, Empty, ErrorBox, FooterRow, go, Hero, HeroText, Hint, Icon,
   IconButton, LinkCard, LinkText, Loading, Muted, Note, Pill, Radio, Row, Screen, Section, Segmented, Select, Sheet, T, Ticks, TopBar, useToast,
 } from '@/components/ui';
 import { MiniMap, type Nearby } from '@/components/art';
@@ -159,15 +159,18 @@ export function JobDetail({ id }: { id: string }) {
       <Section>Yêu cầu công việc</Section>
       <Ticks items={j.requirements ?? [j.description]} />
       {!enough && <>
-        <Section>Kỹ năng cần bổ sung</Section>
+        <Section icon="school-outline">Kỹ năng cần bổ sung • khóa học & chi phí</Section>
         {sm?.missing?.map(x => (
-          <Card key={x.skillId} href={j.career ? `/du-an?nghe=${j.career.id}` : '/lo-trinh'}>
+          <Card key={x.skillId}>
             <Row style={{ alignItems: 'flex-start' }}>
               <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: C.amberBg, alignItems: 'center', justifyContent: 'center' }}><B style={{ color: C.amber }}>!</B></View>
-              <View style={{ flex: 1 }}><B>{x.name}</B><Muted style={{ fontSize: 13 }}>{x.unrated ? 'Bạn chưa tự đánh giá' : 'Bạn còn thiếu'} • + Thêm vào lộ trình ›</Muted></View>
+              <View style={{ flex: 1 }}><B>{x.name}</B><Muted style={{ fontSize: 13 }}>{x.unrated ? 'Bạn chưa tự đánh giá' : 'Bạn còn thiếu'}</Muted></View>
             </Row>
+            <CourseList courses={x.courses ?? []} />
+            <LinkText href={j.career ? `/du-an?nghe=${j.career.id}` : '/lo-trinh'}>+ Thêm kỹ năng này vào lộ trình ›</LinkText>
           </Card>
         ))}
+        <CostSummary cost={sm?.cost} />
       </>}
       {(company.industry || company.benefits?.length) ? <>
         <Section>Về đơn vị tuyển dụng</Section>

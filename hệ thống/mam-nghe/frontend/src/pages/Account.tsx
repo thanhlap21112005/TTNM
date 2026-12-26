@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Check, ChevronRight, LogOut, Mail, ThumbsUp } from 'lucide-react';
+import { BellOff, BellRing, BriefcaseBusiness, CalendarCheck, Check, ChevronRight, FileCheck2, HeartHandshake, LogOut, Mail, Smartphone, Sparkles, ThumbsUp, type LucideIcon } from 'lucide-react';
 import { Button, CheckDot, ChipGroup, Empty, ErrorBox, LinkCard, Loading, Note, Pill, Progress, Screen, Sheet, Toast, Toggle, TopBar, useToast } from '../components/ui';
 import { useApi } from '../hooks/useApi';
 import { api, errorText, send, session } from '../services/api';
@@ -49,8 +49,37 @@ export function Profile() {
       {row('/loc-khu-vuc', 'Khu vực ưu tiên', data.homeWard ? `${data.homeWard.name}, ${data.homeWard.province}` : p.priorityArea || p.province || 'Chưa chọn')}
       {row('/nghe-muc-tieu', 'Mục tiêu', careerLabel(data.target) || 'Chưa chọn nghề mục tiêu')}
       {row('', 'Cơ hội mong muốn', p.desiredOpportunity || 'Thực tập gần quê', () => setEdit('opportunity'))}
-      {row('/gia-dinh?tu=ca-nhan', 'Gia đình & định hướng', family || 'Chưa trả lời (không bắt buộc)')}
-      {row('/cai-dat-thong-bao', 'Thông báo', prefs.notificationEnabled ? 'Đang bật • nhắc tiến độ, nghề mới' : 'Đang tắt')}
+
+      <h3 className="section section-icon"><HeartHandshake size={20} /> Gia đình & định hướng</h3>
+      <Link to="/gia-dinh?tu=ca-nhan" className={`card family-card ${family ? '' : 'empty-state'}`}>
+        <span className="row-icon family"><HeartHandshake size={22} /></span>
+        {family ? (
+          <span className="family-lines">
+            {!!p.familyOccupations?.length && <span><small>Gia đình làm</small><b>{p.familyOccupations.join(', ')}</b></span>}
+            {!!p.familyPreferred?.length && <span><small>Mong muốn bạn làm</small><b>{p.familyPreferred.join(', ')}</b></span>}
+            {p.familySupport && <span><small>Hỗ trợ chi phí học</small><b>{p.familySupport}</b></span>}
+            {p.familyNearHome && <span><small>Làm gần nhà</small><b>{p.familyNearHome}</b></span>}
+          </span>
+        ) : (
+          <span className="family-lines"><span><b>Chưa trả lời</b><small>Không bắt buộc • trả lời 5 câu để so sánh nghề sát hoàn cảnh hơn</small></span></span>
+        )}
+        <ChevronRight color="var(--primary)" />
+      </Link>
+
+      <h3 className="section section-icon"><BellRing size={20} /> Thông báo</h3>
+      <Link to="/cai-dat-thong-bao" className={`card notif-card ${prefs.notificationEnabled ? 'on' : 'off'}`} aria-label={`Cài đặt thông báo – ${prefs.notificationEnabled ? 'đang bật' : 'đang tắt'}${data.unread ? `, ${data.unread} thông báo mới` : ''}`}>
+        <span className="row-icon bell badge-wrap">
+          {prefs.notificationEnabled ? <BellRing size={24} /> : <BellOff size={24} />}
+          {data.unread > 0 && <i className="badge">{data.unread}</i>}
+        </span>
+        <span style={{ flex: 1 }}>
+          <span className="between"><b>Cài đặt thông báo</b><Pill tone={prefs.notificationEnabled ? 'mint' : 'amber'}>{prefs.notificationEnabled ? '● ĐANG BẬT' : '○ ĐANG TẮT'}</Pill></span>
+          <small>{prefs.notificationEnabled ? 'Nhắc tiến độ lộ trình • nghề & cơ hội mới • trạng thái hồ sơ' : 'Bạn sẽ không nhận nhắc nhở hay tin mới'}</small>
+          {data.unread > 0 && <small className="unread">{data.unread} thông báo chưa đọc</small>}
+        </span>
+        <ChevronRight color="var(--primary)" />
+      </Link>
+      <Link to="/email-thong-bao" className="link-btn small"><Mail size={15} /> Xem mẫu email thông báo ›</Link>
 
       <h3 className="section">Hành trình của tôi</h3>
       {row('/lo-trinh', data.roadmapProgress !== null ? `${data.roadmapProgress}% hoàn thành` : 'Chưa tạo', 'Lộ trình của tôi')}
@@ -101,32 +130,33 @@ export function NotificationSettingsPage() {
       toast.show('Đã lưu cài đặt thông báo.');
     } catch (e) { setErr(errorText(e)); } finally { setBusy(false); }
   };
-  const items: [keyof NotificationSettings, string, string, boolean?][] = [
-    ['notifyRoadmap', 'Nhắc lộ trình học', 'Việc cần làm trong tuần và hạn hoàn thành'],
-    ['notifyNewJobs', 'Cơ hội thực tập mới', 'Ưu tiên gần quê, phù hợp nghề mục tiêu'],
-    ['notifyApplication', 'Trạng thái ứng tuyển', 'Khi đơn có cập nhật hoặc sắp đến hạn'],
-    ['notifyNewCareers', 'Nghề mới phù hợp', 'Báo khi có nghề/cơ hội mới trong ngành và khu vực của bạn', true],
+  const items: [keyof NotificationSettings, string, string, LucideIcon, boolean?][] = [
+    ['notifyRoadmap', 'Nhắc lộ trình học', 'Việc cần làm trong tuần và hạn hoàn thành', CalendarCheck],
+    ['notifyNewJobs', 'Cơ hội thực tập mới', 'Ưu tiên gần quê, phù hợp nghề mục tiêu', BriefcaseBusiness],
+    ['notifyApplication', 'Trạng thái ứng tuyển', 'Khi đơn có cập nhật hoặc sắp đến hạn', FileCheck2],
+    ['notifyNewCareers', 'Nghề mới phù hợp', 'Báo khi có nghề/cơ hội mới trong ngành và khu vực của bạn', Sparkles, true],
   ];
   return (
     <Screen>
       <TopBar title="Cài đặt thông báo" back />
       <div className="hero">
-        <div className="between"><Pill tone="dark">{s.notificationEnabled ? 'ĐANG BẬT' : 'ĐANG TẮT'}</Pill><Toggle on={s.notificationEnabled} onChange={v => set({ notificationEnabled: v })} label="Bật thông báo" /></div>
+        <div className="between"><span className="row" style={{ gap: 10 }}><span className="hero-bell">{s.notificationEnabled ? <BellRing size={22} /> : <BellOff size={22} />}</span><Pill tone="dark">{s.notificationEnabled ? 'ĐANG BẬT' : 'ĐANG TẮT'}</Pill></span><Toggle on={s.notificationEnabled} onChange={v => set({ notificationEnabled: v })} label="Bật thông báo" /></div>
         <h2>Nhắc tiến độ mỗi tuần</h2>
         <p>Thứ Hai hằng tuần • 08:00 sáng</p>
       </div>
       <h3 className="section">Chọn nội dung muốn nhận</h3>
-      {items.map(([key, title, text, isNew]) => (
+      {items.map(([key, title, text, Icon, isNew]) => (
         <button key={key} className="task" role="checkbox" aria-checked={!!s[key]} onClick={() => set({ [key]: !s[key] } as Partial<NotificationSettings>)} disabled={!s.notificationEnabled}>
-          <CheckDot done={!!s[key]} size={36} />
+          <span className={`notif-type ${s[key] ? 'on' : ''}`}><Icon size={20} /></span>
           <span style={{ flex: 1 }}><b>{title} {isNew && <Pill tone="amber" className="small">MỚI</Pill>}</b><small>{text}</small></span>
+          <CheckDot done={!!s[key]} size={28} />
         </button>
       ))}
       <h3 className="section">Kênh nhận thông báo</h3>
       <div className="card">
-        <div className="between"><b>Thông báo đẩy trên điện thoại</b><Toggle on={s.pushEnabled} onChange={v => set({ pushEnabled: v })} label="Thông báo đẩy" /></div>
+        <div className="between"><span className="row" style={{ gap: 10, flex: 1 }}><span className="notif-type on"><Smartphone size={18} /></span><b>Thông báo đẩy trên điện thoại</b></span><Toggle on={s.pushEnabled} onChange={v => set({ pushEnabled: v })} label="Thông báo đẩy" /></div>
         <hr className="sep" />
-        <div className="between"><span><b>Email</b><small className="muted" style={{ display: 'block' }}>Nghề mới, cơ hội mới • tối đa 1 email/tuần</small></span><Toggle on={s.emailEnabled} onChange={v => set({ emailEnabled: v })} label="Nhận email" /></div>
+        <div className="between"><span className="row" style={{ gap: 10, flex: 1 }}><span className="notif-type on"><Mail size={18} /></span><span><b>Email</b><small className="muted" style={{ display: 'block' }}>Nghề mới, cơ hội mới • tối đa 1 email/tuần</small></span></span><Toggle on={s.emailEnabled} onChange={v => set({ emailEnabled: v })} label="Nhận email" /></div>
       </div>
       <label className="field" style={{ marginTop: 14 }}><span>Email nhận thông báo</span><input type="email" inputMode="email" autoComplete="email" value={s.notifyEmail ?? ''} onChange={e => set({ notifyEmail: e.target.value })} placeholder="ten@email.com" /></label>
       {s.lastEmail && <p className="muted small" style={{ marginTop: -8 }}>Email gần nhất: “{s.lastEmail.subject}” • {formatDate(s.lastEmail.createdAt)}</p>}

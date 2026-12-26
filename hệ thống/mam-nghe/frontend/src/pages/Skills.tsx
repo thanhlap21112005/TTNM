@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { FolderKanban, Map as MapIcon, Target } from 'lucide-react';
-import { Button, CheckDot, Empty, ErrorBox, LinkCard, Loading, Note, Pill, Progress, Ring, Screen, Toast, TopBar, useToast } from '../components/ui';
+import { Button, CheckDot, CostSummary, CourseList, Empty, ErrorBox, LinkCard, Loading, Note, Pill, Progress, Ring, Screen, Toast, TopBar, useToast } from '../components/ui';
 import { useApi } from '../hooks/useApi';
 import { api, errorText, send } from '../services/api';
 import { careerLabel, LEVELS, type Career, type Level, type Overview, type Project, type Roadmap, type SkillGap, type SkillReport } from '../types/domain';
@@ -110,8 +110,10 @@ export function SkillResult() {
           <h3 style={{ fontSize: 15.5 }}>{i.focusTitle}</h3>
           <p className="muted small" style={{ marginBottom: 12 }}>{i.focusHint}</p>
           <Progress value={i.points} />
+          {!!i.courses?.length && <div className="skill-courses"><small className="muted">Khóa học gợi ý để bổ sung <b style={{ color: 'var(--ink)' }}>{i.name}</b>:</small><CourseList courses={i.courses} /></div>}
         </div>
       ))}
+      <CostSummary cost={r.cost} />
       <LinkCard to={`/du-an?nghe=${targetId}`} tone="mint" title="Bù kỹ năng còn thiếu bằng dự án thực hành" text="Dự án ngắn 1–2 tuần, có sản phẩm đưa vào CV" />
       {error && <ErrorBox text={error} />}
       <div className="actions">
@@ -203,6 +205,7 @@ export function RoadmapPage() {
 export function SkillGaps() {
   const { data, loading, error, reload } = useApi<SkillGap[]>('/skill-gaps');
   const go = useNavigate();
+  const [open, setOpen] = useState<number | null>(null);
   const color = (v: number | null) => (v === null ? 'var(--muted)' : v >= 60 ? 'var(--primary)' : v >= 40 ? 'var(--amber)' : 'var(--danger)');
   return (
     <Screen>
@@ -218,6 +221,9 @@ export function SkillGaps() {
           {g.missing.length ? <>
             <p className="muted small" style={{ margin: '0 0 8px' }}>Còn thiếu {g.missing.length} kỹ năng{g.rated < g.total ? ` • ${g.total - g.rated} kỹ năng chưa tự đánh giá` : ''}:</p>
             <div className="chips" style={{ margin: 0 }}>{g.missing.map(m => <Pill key={m.skillId} tone="amber">{m.name}{m.unrated ? ' (chưa ĐG)' : ''}</Pill>)}</div>
+            <CostSummary cost={g.cost} />
+            <button className="link-btn" aria-expanded={open === g.careerId} onClick={() => setOpen(open === g.careerId ? null : g.careerId)}>{open === g.careerId ? 'Ẩn khóa học gợi ý ▴' : 'Xem khóa học gợi ý (miễn phí & mất phí) ▾'}</button>
+            {open === g.careerId && <div className="skill-courses" style={{ marginTop: 0 }}>{g.missing.map(m => <div key={m.skillId}><h4>{m.name}</h4><CourseList courses={m.courses ?? []} /></div>)}</div>}
           </> : <p className="small" style={{ color: 'var(--primary)', fontWeight: 700 }}>Bạn đã đáp ứng các kỹ năng chính của nghề này.</p>}
           <div className="between" style={{ marginTop: 12 }}>
             <button className="link-btn muted" onClick={() => go(`/danh-gia-ky-nang?nghe=${g.careerId}`)}>{g.rated ? 'Đánh giá lại' : 'Tự đánh giá'}</button>
@@ -227,7 +233,7 @@ export function SkillGaps() {
           </div>
         </div>
       ))}
-      <p className="hint">Kỹ năng còn thiếu tính theo mức yêu cầu phổ biến trong tin tuyển dụng của từng nghề • dữ liệu minh họa.</p>
+      <p className="hint">Kỹ năng còn thiếu tính theo mức yêu cầu phổ biến trong tin tuyển dụng của từng nghề • học phí là mức tham khảo • dữ liệu minh họa.</p>
     </Screen>
   );
 }

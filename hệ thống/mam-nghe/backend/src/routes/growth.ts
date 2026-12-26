@@ -7,6 +7,7 @@ import { asArray, asObject, latestRecommendations, loadCareers, studentSkills } 
 import { CRITERIA, CRITERION_LABEL, criterionValues, decisionScore, defaultWeights, missingSkills, readiness, type SkillNeed, type Weights } from '../services/insights.js';
 import type { Level } from '../services/recommendation.js';
 import { loadArea } from '../services/area.js';
+import { costEstimate, coursesFor } from '../services/courses.js';
 import { buildDigest, queueDigest } from '../services/digest.js';
 
 const router = Router();
@@ -70,7 +71,8 @@ router.get('/skill-gaps', authenticate, async (req: AuthRequest, res, next) => {
       return {
         careerId: c.id, name: c.name, shortName: c.shortName, code: c.code, readiness: readiness(needs, levels),
         rated: needs.filter(n => levels[n.skillId]).length, total: needs.length,
-        missing: missing.map(m => ({ skillId: m.skillId, name: m.name, unrated: m.unrated, focusHint: c.skills.find(s => s.skillId === m.skillId)?.focusHint ?? '' })),
+        missing: missing.map(m => ({ skillId: m.skillId, name: m.name, unrated: m.unrated, focusHint: c.skills.find(s => s.skillId === m.skillId)?.focusHint ?? '', courses: coursesFor(m.name) })),
+        cost: costEstimate(missing.map(m => m.name)),
         suggestion: helpful.length ? { type: 'projects', count: helpful.length } : missing.length ? { type: 'resources' } : { type: 'roadmap' },
       };
     });

@@ -9,6 +9,7 @@ import type { AuthRequest } from '../types.js';
 import { asObject, matchScores, studentSkills } from '../services/student.js';
 import { anchorOf, inArea, loadArea, provinceCosts, wardCost } from '../services/area.js';
 import { commuteCost, distanceKm, jobSkillMatch, type SkillNeed } from '../services/insights.js';
+import { costEstimate, coursesFor } from '../services/courses.js';
 import type { Level } from '../services/recommendation.js';
 
 const router = Router();
@@ -126,7 +127,7 @@ router.get('/:id', async (req: AuthRequest, res, next) => {
     res.json({ data: {
       ...job, match, application, saved: !!saved, company: asObject<Record<string, unknown>>(job.companyInfo, {}),
       distanceKm: anchor && job.ward && !job.remote ? distanceKm(anchor, job.ward) : null,
-      skillMatch: user ? { met: skill.met, total: skill.total, missing: skill.missing.map(m => ({ skillId: m.skillId, name: m.name, unrated: m.unrated })) } : null,
+      skillMatch: user ? { met: skill.met, total: skill.total, missing: skill.missing.map(m => ({ skillId: m.skillId, name: m.name, unrated: m.unrated, courses: coursesFor(m.name) })), cost: costEstimate(skill.missing.map(m => m.name)) } : null,
       living: living ? { min: living.min, max: living.max } : null, commute,
     }, notice: NOTICE });
   } catch (e) { next(e); }

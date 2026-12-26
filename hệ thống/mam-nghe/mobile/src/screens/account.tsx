@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import {
   B, Between, Button, Card, Checkbox, CheckDot, ChipGroup, Empty, ErrorBox, Field, go, Grid, Hero, HeroText, HeroTitle, Hint, Icon,
-  LinkText, Loading, Muted, Note, Pill, PrefRow, Progress, resetTo, Row, Screen, Section, Select, Sheet, T, Toggle, TopBar, useToast,
+  LinkText, Loading, Muted, Note, Pill, PrefRow, Progress, resetTo, Row, Screen, Section, Select, Sheet, T, Toggle, TopBar, useToast, type IconName,
 } from '@/components/ui';
 import { useApi, useParam } from '@/lib/useApi';
 import { api, errorText, send, session } from '@/lib/api';
@@ -55,8 +55,39 @@ export function Profile() {
       <PrefRow href="/loc-khu-vuc" label="Khu vực ưu tiên" value={data.homeWard ? `${data.homeWard.name}, ${data.homeWard.province}` : p.priorityArea || p.province || 'Chưa chọn'} />
       <PrefRow href="/nghe-muc-tieu" label="Mục tiêu" value={careerLabel(data.target) || 'Chưa chọn nghề mục tiêu'} />
       <PrefRow onPress={() => open('opportunity')} label="Cơ hội mong muốn" value={p.desiredOpportunity || 'Thực tập gần quê'} />
-      <PrefRow href="/gia-dinh?tu=ca-nhan" label="Gia đình & định hướng" value={family || 'Chưa trả lời (không bắt buộc)'} />
-      <PrefRow href="/cai-dat-thong-bao" label="Thông báo" value={prefs.notificationEnabled ? 'Đang bật • nhắc tiến độ, nghề mới' : 'Đang tắt'} />
+
+      <Section icon="people-outline">Gia đình & định hướng</Section>
+      <Card href="/gia-dinh?tu=ca-nhan" style={family ? undefined : { borderColor: '#F0D2A6', borderStyle: 'dashed' }}>
+        <Row style={{ gap: 14, alignItems: 'center' }}>
+          <View style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: C.amberBg, alignItems: 'center', justifyContent: 'center' }}><Icon name="home-outline" size={24} color={C.amber} /></View>
+          <View style={{ flex: 1, gap: 8 }}>
+            {family ? <>
+              {!!p.familyOccupations?.length && <View><Muted style={{ fontSize: 12.5 }}>Gia đình làm</Muted><B>{p.familyOccupations.join(', ')}</B></View>}
+              {!!p.familyPreferred?.length && <View><Muted style={{ fontSize: 12.5 }}>Mong muốn bạn làm</Muted><B>{p.familyPreferred.join(', ')}</B></View>}
+              {!!p.familySupport && <View><Muted style={{ fontSize: 12.5 }}>Hỗ trợ chi phí học</Muted><B>{p.familySupport}</B></View>}
+              {!!p.familyNearHome && <View><Muted style={{ fontSize: 12.5 }}>Làm gần nhà</Muted><B>{p.familyNearHome}</B></View>}
+            </> : <View><B>Chưa trả lời</B><Muted style={{ fontSize: 12.5 }}>Không bắt buộc • trả lời 5 câu để so sánh nghề sát hoàn cảnh hơn</Muted></View>}
+          </View>
+          <Icon name="chevron-forward" size={20} color={C.primary} />
+        </Row>
+      </Card>
+
+      <Section icon="notifications-outline">Thông báo</Section>
+      <Card href="/cai-dat-thong-bao">
+        <Row style={{ gap: 14, alignItems: 'center' }}>
+          <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: prefs.notificationEnabled ? C.primary : '#EEF1EF', alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name={prefs.notificationEnabled ? 'notifications' : 'notifications-off-outline'} size={24} color={prefs.notificationEnabled ? C.white : C.muted} />
+            {data.unread > 0 && <View style={{ position: 'absolute', top: -2, right: -2, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: C.danger, borderWidth: 2, borderColor: C.white, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: C.white, fontSize: 10, fontWeight: '800' }}>{data.unread}</Text></View>}
+          </View>
+          <View style={{ flex: 1 }}>
+            <Between><B style={{ fontSize: 16, flex: 1 }}>Cài đặt thông báo</B><Pill tone={prefs.notificationEnabled ? 'mint' : 'amber'}>{prefs.notificationEnabled ? '● ĐANG BẬT' : '○ ĐANG TẮT'}</Pill></Between>
+            <Muted style={{ fontSize: 13, marginTop: 4 }}>{prefs.notificationEnabled ? 'Nhắc tiến độ lộ trình • nghề & cơ hội mới • trạng thái hồ sơ' : 'Bạn sẽ không nhận nhắc nhở hay tin mới'}</Muted>
+            {data.unread > 0 && <B style={{ fontSize: 13, color: C.danger, marginTop: 2 }}>{data.unread} thông báo chưa đọc</B>}
+          </View>
+          <Icon name="chevron-forward" size={20} color={C.primary} />
+        </Row>
+      </Card>
+      <LinkText href="/email-thong-bao">✉ Xem mẫu email thông báo ›</LinkText>
 
       <Section>Hành trình của tôi</Section>
       <PrefRow href="/lo-trinh" label="Lộ trình của tôi" value={data.roadmapProgress !== null ? `${data.roadmapProgress}% hoàn thành` : 'Chưa tạo'} />
@@ -106,37 +137,41 @@ export function NotificationSettingsPage() {
       toast.show('Đã lưu cài đặt thông báo.');
     } catch (e) { setErr(errorText(e)); } finally { setBusy(false); }
   };
-  const items: [keyof NotificationSettings, string, string, boolean?][] = [
-    ['notifyRoadmap', 'Nhắc lộ trình học', 'Việc cần làm trong tuần và hạn hoàn thành'],
-    ['notifyNewJobs', 'Cơ hội thực tập mới', 'Ưu tiên gần quê, phù hợp nghề mục tiêu'],
-    ['notifyApplication', 'Trạng thái ứng tuyển', 'Khi đơn có cập nhật hoặc sắp đến hạn'],
-    ['notifyNewCareers', 'Nghề mới phù hợp', 'Báo khi có nghề/cơ hội mới trong ngành và khu vực của bạn', true],
+  const items: [keyof NotificationSettings, string, string, IconName, boolean?][] = [
+    ['notifyRoadmap', 'Nhắc lộ trình học', 'Việc cần làm trong tuần và hạn hoàn thành', 'calendar-outline'],
+    ['notifyNewJobs', 'Cơ hội thực tập mới', 'Ưu tiên gần quê, phù hợp nghề mục tiêu', 'briefcase-outline'],
+    ['notifyApplication', 'Trạng thái ứng tuyển', 'Khi đơn có cập nhật hoặc sắp đến hạn', 'document-text-outline'],
+    ['notifyNewCareers', 'Nghề mới phù hợp', 'Báo khi có nghề/cơ hội mới trong ngành và khu vực của bạn', 'sparkles-outline', true],
   ];
+  const typeIcon = (name: IconName, on: boolean) => (
+    <View style={{ width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.mint : '#EEF1EF' }}><Icon name={name} size={20} color={on ? C.primary : C.muted} /></View>
+  );
   return (
     <Screen toast={toast.text} footer={<Button onPress={save} busy={busy}>Lưu cài đặt</Button>}>
       <TopBar title="Cài đặt thông báo" back />
       <Hero>
-        <Between><Pill tone="dark">{s.notificationEnabled ? 'ĐANG BẬT' : 'ĐANG TẮT'}</Pill><Toggle on={s.notificationEnabled} onChange={v => set({ notificationEnabled: v })} label="Bật thông báo" /></Between>
+        <Between><Row style={{ gap: 10 }}><View style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.14)' }}><Icon name={s.notificationEnabled ? 'notifications' : 'notifications-off-outline'} size={22} color={C.white} /></View><Pill tone="dark">{s.notificationEnabled ? 'ĐANG BẬT' : 'ĐANG TẮT'}</Pill></Row><Toggle on={s.notificationEnabled} onChange={v => set({ notificationEnabled: v })} label="Bật thông báo" /></Between>
         <HeroTitle>Nhắc tiến độ mỗi tuần</HeroTitle>
         <HeroText>Thứ Hai hằng tuần • 08:00 sáng</HeroText>
       </Hero>
       <Section>Chọn nội dung muốn nhận</Section>
-      {items.map(([key, title, text, isNew]) => (
+      {items.map(([key, title, text, icon, isNew]) => (
         <Pressable key={key} accessibilityRole="checkbox" accessibilityState={{ checked: !!s[key], disabled: !s.notificationEnabled }} disabled={!s.notificationEnabled}
           onPress={() => set({ [key]: !s[key] } as Partial<NotificationSettings>)}
           style={({ pressed }) => [{ flexDirection: 'row', gap: 14, alignItems: 'center', backgroundColor: C.white, borderRadius: R.lg, padding: 16, marginBottom: 10, opacity: s.notificationEnabled ? 1 : 0.5 }, pressed && { opacity: 0.8 }]}>
-          <CheckDot done={!!s[key]} size={30} />
+          {typeIcon(icon, !!s[key])}
           <View style={{ flex: 1 }}>
             <Row style={{ gap: 6 }}><B>{title}</B>{!!isNew && <Pill tone="amber">MỚI</Pill>}</Row>
             <Muted style={{ fontSize: 13 }}>{text}</Muted>
           </View>
+          <CheckDot done={!!s[key]} size={26} />
         </Pressable>
       ))}
       <Section>Kênh nhận thông báo</Section>
       <Card>
-        <Between><B style={{ flex: 1 }}>Thông báo đẩy trên điện thoại</B><Toggle on={s.pushEnabled} onChange={v => set({ pushEnabled: v })} label="Thông báo đẩy" /></Between>
+        <Between><Row style={{ flex: 1, gap: 10 }}>{typeIcon('phone-portrait-outline', s.pushEnabled)}<B style={{ flex: 1 }}>Thông báo đẩy trên điện thoại</B></Row><Toggle on={s.pushEnabled} onChange={v => set({ pushEnabled: v })} label="Thông báo đẩy" /></Between>
         <View style={{ height: 1, backgroundColor: C.line, marginVertical: 12 }} />
-        <Between><View style={{ flex: 1 }}><B>Email</B><Muted style={{ fontSize: 12.5 }}>Nghề mới, cơ hội mới • tối đa 1 email/tuần</Muted></View><Toggle on={s.emailEnabled} onChange={v => set({ emailEnabled: v })} label="Nhận email" /></Between>
+        <Between><Row style={{ flex: 1, gap: 10 }}>{typeIcon('mail-outline', s.emailEnabled)}<View style={{ flex: 1 }}><B>Email</B><Muted style={{ fontSize: 12.5 }}>Nghề mới, cơ hội mới • tối đa 1 email/tuần</Muted></View></Row><Toggle on={s.emailEnabled} onChange={v => set({ emailEnabled: v })} label="Nhận email" /></Between>
       </Card>
       <Field label="Email nhận thông báo" value={s.notifyEmail ?? ''} onChangeText={v => set({ notifyEmail: v })} keyboardType="email-address" autoCapitalize="none" autoComplete="email" placeholder="ten@email.com" />
       {!!s.lastEmail && <Muted style={{ fontSize: 13, marginTop: -8 }}>Email gần nhất: “{s.lastEmail.subject}” • {formatDate(s.lastEmail.createdAt)}</Muted>}

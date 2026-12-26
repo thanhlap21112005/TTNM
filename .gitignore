@@ -23,3 +23,8 @@ Thumbs.db
 
 # generated mail output
 **/backend/outbox/
+
+# local editor/tool settings
+.claude/
+**/.claude/
+CLAUDE.md

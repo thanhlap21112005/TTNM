@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { BriefcaseBusiness, ChevronDown, ChevronRight, FileText, Heart, MapPin, Search, Wallet } from 'lucide-react';
-import { Button, CheckDot, Empty, ErrorBox, LinkCard, Loading, Note, Pill, Screen, Segmented, Toast, TopBar, useToast } from '../components/ui';
+import { Button, CheckDot, CostSummary, CourseList, Empty, ErrorBox, LinkCard, Loading, Note, Pill, Screen, Segmented, Toast, TopBar, useToast } from '../components/ui';
 import { useApi } from '../hooks/useApi';
 import { api, errorText, send } from '../services/api';
 import { formatDate, million, PROVINCES, rangeM, STATUS_CHOICES, STATUS_FLOW, STATUS_LABEL, type Application, type AppStatus, type CostRange, type Job, type Overview, type Resume, type Ward } from '../types/domain';
@@ -131,13 +131,16 @@ export function JobDetail() {
       </div>
       <h3 className="section">Yêu cầu công việc • đối chiếu với bạn</h3>
       <ul className="ticks">{(j.requirements ?? [j.description]).map(r => <li key={r}>{r}</li>)}</ul>
+      {!!sm?.missing?.length && <h3 className="section">Kỹ năng cần bổ sung • khóa học & chi phí</h3>}
       {sm?.missing?.map(x => (
         <div key={x.skillId} className="gap-row">
           <span className="warn">!</span>
-          <div><b>{x.name}</b> — {x.unrated ? 'bạn chưa tự đánh giá' : 'bạn còn thiếu'}<br />
+          <div style={{ flex: 1 }}><b>{x.name}</b> — {x.unrated ? 'bạn chưa tự đánh giá' : 'bạn còn thiếu'}
+            <CourseList courses={x.courses ?? []} />
             <Link to={j.career ? `/du-an?nghe=${j.career.id}` : '/lo-trinh'} className="link-btn small">+ Thêm kỹ năng này vào lộ trình ›</Link></div>
         </div>
       ))}
+      <CostSummary cost={sm?.cost} />
       {(company.industry || company.benefits?.length) && <>
         <h3 className="section">Về đơn vị tuyển dụng</h3>
         <div className="card">

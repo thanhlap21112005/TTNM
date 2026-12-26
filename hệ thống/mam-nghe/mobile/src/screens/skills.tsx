@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Linking, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import {
-  B, Between, Button, Card, CheckDot, Chips, Empty, ErrorBox, go, Hero, HeroText, Hint, Icon, LinkCard, LinkText, Loading, Muted, Note,
+  B, Between, Button, Card, CheckDot, Chips, CostSummary, CourseList, Empty, ErrorBox, go, Hero, HeroText, Hint, Icon, LinkCard, LinkText, Loading, Muted, Note,
   Pill, Progress, Row, Screen, Section, T, TopBar, useToast,
 } from '@/components/ui';
 import { Ring } from '@/components/art';
@@ -117,8 +117,13 @@ export function SkillResult() {
           <B style={{ fontSize: 15.5 }}>{i.focusTitle}</B>
           <Muted style={{ fontSize: 13, marginTop: 2, marginBottom: 12 }}>{i.focusHint}</Muted>
           <Progress value={i.points} />
+          {!!i.courses?.length && <View style={{ marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: C.line }}>
+            <Muted style={{ fontSize: 12.5 }}>Khóa học gợi ý để bổ sung {i.name}:</Muted>
+            <CourseList courses={i.courses} />
+          </View>}
         </Card>
       ))}
+      <CostSummary cost={r.cost} />
       <LinkCard href={`/du-an?nghe=${targetId}`} tone="mint" title="Bù kỹ năng còn thiếu bằng dự án thực hành" text="Dự án ngắn 1–2 tuần, có sản phẩm đưa vào CV" />
       <LinkCard href="/ky-nang-con-thieu" title="Kỹ năng còn thiếu của các nghề khác" />
       {!!error && <ErrorBox text={error} />}
@@ -231,6 +236,7 @@ export function RoadmapPage() {
 /* Màn 35 – Kỹ năng còn thiếu theo từng nghề. */
 export function SkillGaps() {
   const { data, loading, error, reload, refresh, refreshing } = useApi<SkillGap[]>('/skill-gaps');
+  const [open, setOpen] = useState<number | null>(null);
   const color = (v: number | null) => (v === null ? C.muted : v >= 60 ? C.primary : v >= 40 ? C.amber : C.danger);
   return (
     <Screen refreshing={refreshing} onRefresh={refresh}>
@@ -247,6 +253,11 @@ export function SkillGaps() {
           {g.missing.length ? <>
             <Muted style={{ fontSize: 13, marginBottom: 8 }}>Còn thiếu {g.missing.length} kỹ năng{g.rated < g.total ? ` • ${g.total - g.rated} kỹ năng chưa tự đánh giá` : ''}:</Muted>
             <Chips style={{ marginTop: 0 }}>{g.missing.map(m => <Pill key={m.skillId} tone="amber">{m.name}{m.unrated ? ' (chưa ĐG)' : ''}</Pill>)}</Chips>
+            <CostSummary cost={g.cost} />
+            <LinkText onPress={() => setOpen(open === g.careerId ? null : g.careerId)}>{open === g.careerId ? 'Ẩn khóa học gợi ý ▴' : 'Xem khóa học gợi ý (miễn phí & mất phí) ▾'}</LinkText>
+            {open === g.careerId && g.missing.map(m => (
+              <View key={m.skillId} style={{ marginTop: 10 }}><B style={{ fontSize: 14.5 }}>{m.name}</B><CourseList courses={m.courses ?? []} /></View>
+            ))}
           </> : <B style={{ color: C.primary, fontSize: 13.5 }}>Bạn đã đáp ứng các kỹ năng chính của nghề này.</B>}
           <Between style={{ marginTop: 8 }}>
             <LinkText muted href={`/danh-gia-ky-nang?nghe=${g.careerId}`}>{g.rated ? 'Đánh giá lại' : 'Tự đánh giá'}</LinkText>
@@ -256,7 +267,7 @@ export function SkillGaps() {
           </Between>
         </Card>
       ))}
-      <Hint>Kỹ năng còn thiếu tính theo mức yêu cầu phổ biến trong tin tuyển dụng của từng nghề • dữ liệu minh họa.</Hint>
+      <Hint>Kỹ năng còn thiếu tính theo mức yêu cầu phổ biến trong tin tuyển dụng của từng nghề • học phí là mức tham khảo • dữ liệu minh họa.</Hint>
     </Screen>
   );
 }

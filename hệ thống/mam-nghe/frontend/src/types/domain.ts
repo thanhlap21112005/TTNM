@@ -32,7 +32,13 @@ export type Overview = {
 };
 export type Ward = { id: number; name: string; province: string; lat: number; lng: number };
 export type CostRange = { min: number; max: number };
-export type SkillReport = { careerId: number; careerName: string; score: number | null; items: { skillId: number; name: string; level: Level | null; points: number; focusTitle: string; focusHint: string }[] };
+export type Course = { title: string; provider: string; url: string; linkKind: 'official' | 'map' | 'search' | 'internal'; free: boolean; feeMin: number; feeMax: number; duration: string; format: string; note?: string };
+/** Nhãn hành động khi bấm vào một khóa học. */
+export const COURSE_LINK_LABEL: Record<Course['linkKind'], string> = {
+  official: 'Mở trang khóa học ↗', map: 'Tìm nơi đăng ký gần bạn ↗', search: 'Tìm khóa học trên Google ↗', internal: 'Xem trong ứng dụng ›',
+};
+export type CostEstimate = { min: number; max: number; freeSkills: number; skills: number };
+export type SkillReport = { careerId: number; careerName: string; score: number | null; items: { skillId: number; name: string; level: Level | null; points: number; focusTitle: string; focusHint: string; courses?: Course[] }[]; cost?: CostEstimate };
 export type RoadmapStep = { id: number; title: string; detail?: string | null; week: number; completed: boolean; projectId?: number | null };
 export type Roadmap = { id: number; careerId: number; career: { id: number; name: string; shortName?: string | null } | null; steps: RoadmapStep[] };
 export type Job = {
@@ -41,7 +47,7 @@ export type Job = {
   employer: { name: string }; career?: { id: number; name: string; shortName?: string | null; code?: string | null } | null; match: number | null;
   application?: Application | null;
   ward?: Ward | null; stipend?: number | null; deadline?: string | null; distanceKm?: number | null; living?: CostRange | null;
-  skillMatch?: { met: number; total: number; missing?: { skillId: number; name: string; unrated: boolean }[] } | null;
+  skillMatch?: { met: number; total: number; missing?: { skillId: number; name: string; unrated: boolean; courses?: Course[] }[]; cost?: CostEstimate } | null;
   company?: { industry?: string; size?: string; benefits?: string[] }; saved?: boolean;
   commute?: (CostRange & { km: number; minutesOneWay: number; feasible: boolean }) | null; publishedAt?: string;
 };
@@ -53,7 +59,7 @@ export type Resume = {
 };
 export type SkillGap = {
   careerId: number; name: string; shortName?: string | null; code?: string | null; readiness: number | null; rated: number; total: number;
-  missing: { skillId: number; name: string; unrated: boolean; focusHint: string }[]; suggestion: { type: 'projects' | 'resources' | 'roadmap'; count?: number };
+  missing: { skillId: number; name: string; unrated: boolean; focusHint: string; courses?: Course[] }[]; cost?: CostEstimate; suggestion: { type: 'projects' | 'resources' | 'roadmap'; count?: number };
 };
 export type Project = { id: number; careerId: number; title: string; level: string; weeks: number; skills: string[]; output: string; fillsGap: string[]; status: 'PLANNED' | 'DONE' | null; evidenceUrl: string | null };
 export type Criterion = 'interest' | 'ability' | 'income' | 'stability' | 'nearHome' | 'family' | 'gaps';
@@ -101,3 +107,10 @@ export function initials(fullName: string) {
 }
 export const careerLabel = (c?: { shortName?: string | null; name: string } | null) => c?.shortName || c?.name || '';
 export const formatDate = (iso: string) => new Date(iso).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+/** Định dạng học phí: 0 → "Miễn phí", 300000–800000 → "300k–800k đ", 1500000 → "1,5 triệu đ". */
+export function feeText(min: number, max = min): string {
+  if (!max) return 'Miễn phí';
+  const one = (v: number) => (v >= 1_000_000 ? `${(v / 1_000_000).toLocaleString('vi-VN', { maximumFractionDigits: 1 })} triệu` : `${Math.round(v / 1000)}k`);
+  return min === max || !min ? `${!min ? '0 – ' : ''}${one(max)} đ` : `${one(min)} – ${one(max)} đ`;
+}
